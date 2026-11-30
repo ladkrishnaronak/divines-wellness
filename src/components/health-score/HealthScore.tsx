@@ -1,0 +1,318 @@
+"use client";
+
+// My Health Score — Final flow (copy of Option 2 prototype, 30 Nov 2026), English + Hindi.
+// Screens: intro → 10 statements (0–10) → details (name + email required, WhatsApp optional) → result.
+// Language: follows the site's own English / हिन्दी bar (LanguageToggle in the layout) via useLang().
+// The site Header (hamburger menu, Enroll) and language bar come from src/app/layout.tsx.
+// Data saving (Supabase + Google Sheet) and the result email are added in Phase 1 — see onSubmitDetails.
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLang } from "@/i18n/LanguageProvider";
+import s from "./HealthScore.module.css";
+import { I18N, BAND_META, bandIndex, plantSvg, type Strings } from "./content";
+
+type Step = "intro" | "question" | "details" | "result";
+type User = { name: string; whatsapp: string; email: string };
+
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+
+function BackIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+      <path d="M11 4.5L6.5 9L11 13.5" stroke="#1A140F" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Plant({ t, n, newest = -1, blooms = 0 }: { t: Strings; n: number; newest?: number; blooms?: number }) {
+  // Static SVG string built from numbers and our own label text only.
+  return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: plantSvg(n, newest, blooms, t.plantAria(n, blooms)) }} />;
+}
+
+export default function HealthScore() {
+  const { lang } = useLang();
+  const [step, setStep] = useState<Step>("intro");
+  const [answers, setAnswers] = useState<(number | null)[]>(Array(10).fill(null));
+  const [i, setI] = useState(0);
+  const [newest, setNewest] = useState(-1);
+  const [user, setUser] = useState<User>({ name: "", whatsapp: "", email: "" });
+  const topRef = useRef<HTMLDivElement>(null);
+  const t = I18N[lang];
+
+  // Height left under the site header + language bar, so a statement screen fits without scrolling.
+  useEffect(() => {
+    const el = topRef.current;
+    if (!el) return;
+    const fit = () => {
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.setProperty("--hs-avail", `${Math.max(480, window.innerHeight - top)}px`);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
+  const go = (next: Step) => {
+    setStep(next);
+    requestAnimationFrame(() => window.scrollTo({ top: 0 }));
+  };
+
+  const answered = answers.filter((a) => a !== null).length;
+
+  function choose(value: number) {
+    const first = answers[i] === null;
+    const nextAnswers = [...answers];
+    nextAnswers[i] = value;
+    setAnswers(nextAnswers);
+    window.setTimeout(() => {
+      if (i === 9) { go("details"); return; }
+      setNewest(first ? nextAnswers.filter((a) => a !== null).length - 1 : -1);
+      setI(i + 1);
+    }, 300);
+  }
+
+  function back() {
+    setNewest(-1);
+    if (i === 0) go("intro"); else setI(i - 1);
+  }
+
+  return (
+    <div className={cx(s.root, lang === "hi" && s.hi)} ref={topRef} lang={lang}>
+      <div className={cx(s.app, step === "question" && s.white, step === "question" && s.fitScreen)}>
+        <div key={step + i} className={s.fade} style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+          {step === "intro" && (
+            <>
+              <div className={s.intro}>
+                <p className={s.overline}>{t.overline}</p>
+                <h1 className={s.h1}>{t.h1}</h1>
+                <span className={s.facts}>{t.facts}</span>
+                <div className={s.stageWrap}>
+                  <div className={cx(s.stagecard, s.cream, s.introStage)}>
+                    <Plant t={t} n={0} />
+                    <span className={s.caption}>{t.caption}</span>
+                  </div>
+                </div>
+                <p className={s.body}>{t.introBody}</p>
+              </div>
+              <div className={s.actions}>
+                <button className={cx(s.btn, s.hug)} onClick={() => { setI(0); setNewest(-1); go("question"); }}>{t.start}</button>
+                <p className={cx(s.labelS, s.center)}>{t.disclaimerShort}</p>
+              </div>
+            </>
+          )}
+
+          {step === "question" && (
+            <section className={s.q} aria-labelledby="hs-statement">
+              <div className={s.backrow}>
+                <button className={s.backlink} onClick={back}><BackIcon />{t.goBack}</button>
+              </div>
+              <div className={s.cathead}>{t.QS[i][0]}</div>
+              <div className={s.pstage}>
+                <div className={s.prog} role="progressbar" aria-valuemin={0} aria-valuemax={10} aria-valuenow={i + 1} aria-label={t.stmtOf(i + 1)}>
+                  {t.QS.map((_, k) => (
+                    <i key={k} className={k < i || (k === i && answers[i] !== null) ? s.done : k === i ? s.cur : undefined} />
+                  ))}
+                </div>
+                <div className={s.stagecard}><Plant t={t} n={answered} newest={newest} /></div>
+              </div>
+              <div className={s.qbody}>
+                <p className={s.stmt} id="hs-statement">{t.QS[i][1]}</p>
+                <div className={s.boxes} role="radiogroup" aria-labelledby="hs-statement">
+                  {Array.from({ length: 11 }, (_, n) => (
+                    <button key={n} role="radio" aria-checked={answers[i] === n} className={cx(s.box, answers[i] === n && s.on)} onClick={() => choose(n)}>
+                      {n}
+                    </button>
+                  ))}
+                </div>
+                <p className={s.guide}>{t.guideQ}</p>
+              </div>
+            </section>
+          )}
+
+          {step === "details" && (
+            <Details
+              t={t}
+              user={user}
+              onBack={() => { setI(9); setNewest(-1); go("question"); }}
+              onSubmit={(u) => { setUser(u); go("result"); }}
+            />
+          )}
+
+          {step === "result" && (
+            <Result
+              t={t}
+              answers={answers as number[]}
+              user={user}
+              onRetake={() => { setAnswers(Array(10).fill(null)); setI(0); go("intro"); }}
+            />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Details({ t, user, onBack, onSubmit }: { t: Strings; user: User; onBack: () => void; onSubmit: (u: User) => void }) {
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+  const [whatsapp, setWhatsapp] = useState(user.whatsapp);
+  const [consent, setConsent] = useState(true);
+  const [errs, setErrs] = useState<{ name?: string; email?: string; whatsapp?: string; consent?: string }>({});
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const waRef = useRef<HTMLInputElement>(null);
+
+  function onSubmitDetails(e: FormEvent) {
+    e.preventDefault();
+    const nm = name.trim(), em = email.trim(), wa = whatsapp.trim();
+    const nmOk = nm.length > 0;
+    const emOk = /^\S+@\S+\.\S+$/.test(em);
+    const waOk = !wa || wa.replace(/\D/g, "").length >= 10;
+    setErrs({
+      name: nmOk ? undefined : t.eName,
+      email: emOk ? undefined : em ? t.eEmailBad : t.eEmailEmpty,
+      whatsapp: waOk ? undefined : t.eWa,
+      consent: consent ? undefined : t.eConsent,
+    });
+    if (!nmOk) { nameRef.current?.focus(); return; }
+    if (!emOk) { emailRef.current?.focus(); return; }
+    if (!waOk) { waRef.current?.focus(); return; }
+    if (!consent) return;
+    // Phase 1: save answers + contact + language to Supabase / Google Sheet and send the result email here.
+    // The email stays in English; when language is "hi" it adds a line: "Preferred language: Hindi".
+    onSubmit({ name: nm, email: em, whatsapp: wa });
+  }
+
+  return (
+    <>
+      <div className={s.navrow}>
+        <button className={cx(s.backlink, s.boxed)} onClick={onBack}><BackIcon />{t.review}</button>
+      </div>
+      <div className={s.stagePad}>
+        <div className={cx(s.stagecard, s.cream)} style={{ height: 184 }}>
+          <span className={s.chip}>{t.ready}</span>
+          <Plant t={t} n={10} />
+        </div>
+      </div>
+      <form className={s.content} onSubmit={onSubmitDetails} noValidate>
+        <p className={s.overline}>{t.allAnswered}</p>
+        <h2 className={s.h2}>{t.where}</h2>
+        <p className={s.guide}>{t.required}</p>
+
+        <div className={s.field}>
+          <label htmlFor="hs-name">{t.nameL}</label>
+          <input id="hs-name" ref={nameRef} autoComplete="name" required placeholder={t.nameP}
+            value={name} onChange={(e) => setName(e.target.value)} aria-invalid={!!errs.name} aria-describedby="hs-name-err" />
+          {errs.name && <p className={s.err} id="hs-name-err">{errs.name}</p>}
+        </div>
+
+        <div className={s.field}>
+          <label htmlFor="hs-email">{t.emailL}</label>
+          <input id="hs-email" ref={emailRef} type="email" inputMode="email" autoComplete="email" required
+            placeholder={t.emailP} value={email} onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={!!errs.email} aria-describedby="hs-email-err" />
+          {errs.email && <p className={s.err} id="hs-email-err">{errs.email}</p>}
+        </div>
+
+        <div className={s.field}>
+          <label htmlFor="hs-wa">{t.waL} <span className={s.optTag}>{t.optional}</span></label>
+          <input id="hs-wa" ref={waRef} type="tel" inputMode="tel" autoComplete="tel" placeholder={t.waP}
+            value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)}
+            aria-invalid={!!errs.whatsapp} aria-describedby="hs-wa-hint hs-wa-err" />
+          <p className={s.hint} id="hs-wa-hint">{t.waHint}</p>
+          {errs.whatsapp && <p className={s.err} id="hs-wa-err">{errs.whatsapp}</p>}
+        </div>
+
+        <label className={cx(s.consent, s.labelS)}>
+          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          {t.consent}
+        </label>
+        {errs.consent && <p className={s.err}>{errs.consent}</p>}
+
+        <button className={s.btn} type="submit">{t.reveal}</button>
+      </form>
+    </>
+  );
+}
+
+function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[]; user: User; onRetake: () => void }) {
+  const total = answers.reduce((a, b) => a + b, 0);
+  const bi = bandIndex(total);
+  const meta = BAND_META[bi];
+  const band = t.BANDS[bi];
+  const first = user.name.split(" ")[0];
+  const low = new Set(
+    answers.map((v, k) => [v, k] as const).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 3).filter(([v]) => v < 10).map(([, k]) => k),
+  );
+  const [shown, setShown] = useState(0);
+  const [bars, setBars] = useState(false);
+
+  useEffect(() => {
+    const dur = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1500;
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1;
+      setShown(Math.round(total * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const id = requestAnimationFrame(() => setBars(true));
+    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(id); };
+  }, [total]);
+
+  return (
+    <div className={s.result}>
+      <div className={s.stagePad}>
+        <div className={cx(s.stagecard, s.cream, s.resultStage)}><Plant t={t} n={10} blooms={meta.blooms} /></div>
+      </div>
+      <div className={s.scoreBlk}>
+        <p className={cx(s.overline, s.center)}>{t.yourScore(first)}</p>
+        <div className={s.score}><strong>{shown}</strong><span>/ 100</span></div>
+        <span className={s.pill}>{t.scoreLbl(meta.label)}</span>
+        <h2 className={cx(s.h2, s.center)}>{band.title}</h2>
+        <p className={cx(s.body, s.center)}>{band.means}</p>
+      </div>
+
+      <div className={s.wrap}>
+        <div className={s.ccard}>
+          <p className={s.overline}>{t.areas}</p>
+          {t.QS.map(([area], k) => (
+            <div key={k} className={cx(s.area, low.has(k) && s.low)}>
+              <div className={cx(s.areaTop, s.body)}>
+                <span>{area}</span>
+                {low.has(k) && <span className={s.tag}>{t.startHere}</span>}
+                <span className={s.sp} />
+                <span>{answers[k]}/10</span>
+              </div>
+              <div className={s.track}><div className={s.fill} style={{ width: bars ? `${answers[k] * 10}%` : 0 }} /></div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className={s.wrap}>
+        <div className={s.ccard}><h3 className={s.h3}>{t.todoH}</h3><p className={s.body}>{band.todo}</p></div>
+      </div>
+      <div className={s.wrap}>
+        <div className={s.ccard}>
+          <h3 className={s.h3}>{t.helpH}</h3>
+          <p className={s.body}>{band.help}</p>
+          <div className={s.services}>{t.services.map((x) => <span key={x}>{x}</span>)}</div>
+        </div>
+      </div>
+      <div className={s.wrap}>
+        <div className={cx(s.ccard, s.next)}><p className={s.overline}>{t.nextStep}</p><p className={s.body}>{band.step}</p></div>
+      </div>
+
+      <div className={s.resActions}>
+        {/* TODO (client): booking link and WhatsApp number */}
+        <a className={s.btn} href="/enroll" style={{ textDecoration: "none", display: "block" }}>{t.book}</a>
+        <button className={cx(s.btn, s.outline)} type="button">{t.wa}</button>
+        <button className={cx(s.btn, s.outline, s.thin)} type="button" onClick={onRetake}>{t.retake}</button>
+        <p className={s.sent}>{t.sent(user.email)}</p>
+        <p className={s.labelS}>{t.disclaimer}</p>
+      </div>
+    </div>
+  );
+}

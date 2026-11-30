@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useLang } from "@/i18n/LanguageProvider";
 
 const healthSymptoms = [
@@ -100,6 +101,13 @@ export default function SymptomChecker() {
             hi: "डिवाइन्स वेलनेस प्रोग्राम आपकी जीवनशैली को फिर से सही दिशा देने और आपकी सेहत को समग्र (होलिस्टिक) तरीके से वापस लाने में मदद करता है।",
           })}
         </p>
+        {/* Opens the My Health Score questionnaire (follows the site language) */}
+        <Link
+          href="/health-score"
+          className="mt-3 flex h-[48px] w-[276px] max-w-full items-center justify-center rounded-[8px] bg-[#3d3326] px-5 text-sm font-semibold leading-[1.4] tracking-[0.2px] text-white transition-colors hover:bg-[#262016] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c442]"
+        >
+          {t({ en: "Get your health score →", hi: "अपना हेल्थ स्कोर देखें →" })}
+        </Link>
       </div>
     </section>
   );
