@@ -1,4 +1,5 @@
 import HeroVideo from "@/components/HeroVideo";
+import { T } from "@/i18n/LanguageProvider";
 
 export default function Hero() {
   return (
@@ -14,22 +15,25 @@ export default function Hero() {
             />
           </div>
           <p className="w-full text-center text-xs font-medium leading-4 tracking-[0.5px] text-[#2e261c]">
-            Watch: What we do in simple format
+            <T en="Watch: What we do in simple format" hi="देखें: हम क्या करते हैं, आसान शब्दों में" />
           </p>
         </div>
 
         {/* Content: same width as the video above */}
         <div className="flex w-full flex-col gap-4 items-center text-center pb-[15px] pt-[10px]">
           <h1 className="w-full text-[32px] font-extrabold text-[#1a140f] leading-[1.2] tracking-[-0.5px]">
-            Divines Wellness Program
+            <T en="Divines Wellness Program" hi="डिवाइन्स वेलनेस प्रोग्राम" />
           </h1>
 
           <p className="w-full text-lg leading-6 tracking-[0.15px] font-bold text-[#1a140f]">
-            "A More Integrated Approach to Your Well being."
+            <T en={"\"A More Integrated Approach to Your Well being.\""} hi={"\"आपकी सेहत के लिए एक संपूर्ण और जुड़ा हुआ तरीका।\""} />
           </p>
 
           <p className="w-full text-base font-medium leading-6 tracking-[0.5px] text-[#2e261c]">
-            A personalised 3-month journey bringing together medical guidance, nutrition, yoga therapy, and mind coaching — thoughtfully designed to support those navigating autoimmune and lifestyle-related conditions, with a focus on recovery, balance, and long-term well-being.
+            <T
+              en="A personalised 3-month journey bringing together medical guidance, nutrition, yoga therapy, and mind coaching — thoughtfully designed to support those navigating autoimmune and lifestyle-related conditions, with a focus on recovery, balance, and long-term well-being."
+              hi="आपके लिए खास तौर पर बनाई गई 3 महीने की यात्रा, जिसमें डॉक्टरी सलाह, पोषण (न्यूट्रिशन), योग थेरेपी और माइंड कोचिंग एक साथ मिलती हैं। यह ऑटोइम्यून और लाइफस्टाइल से जुड़ी बीमारियों से जूझ रहे लोगों के लिए सोच-समझकर बनाई गई है, जिसमें रिकवरी, संतुलन और लंबे समय तक अच्छी सेहत पर ध्यान दिया जाता है।"
+            />
           </p>
         </div>
       </div>

@@ -2,34 +2,44 @@
 
 import { Calendar, Monitor, PhoneCall, MapPin, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/i18n/LanguageProvider";
 
 const items = [
   {
     Icon: Calendar,
-    label: "Duration",
-    value: "3 Months",
-    detail:
-      "6 one-hour consultations for each pillar within 3 months. Starting date flexible.",
+    label: { en: "Duration", hi: "अवधि" },
+    value: { en: "3 Months", hi: "3 महीने" },
+    detail: {
+      en: "6 one-hour consultations for each pillar within 3 months. Starting date flexible.",
+      hi: "3 महीनों में हर स्तंभ (पिलर) के लिए एक-एक घंटे के 6 कंसल्टेशन। शुरू करने की तारीख आपकी सुविधा के अनुसार।",
+    },
   },
   {
     Icon: Monitor,
-    label: "Mode",
-    value: "Online/Live",
-    detail:
-      "In-person / online. Join from anywhere via Zoom sessions. Time is scheduled as per your convenience.",
+    label: { en: "Mode", hi: "माध्यम" },
+    value: { en: "Online/Live", hi: "ऑनलाइन/लाइव" },
+    detail: {
+      en: "In-person / online. Join from anywhere via Zoom sessions. Time is scheduled as per your convenience.",
+      hi: "आमने-सामने / ऑनलाइन। Zoom सेशन से कहीं से भी जुड़ें। समय आपकी सुविधा के अनुसार तय किया जाता है।",
+    },
   },
   {
     Icon: PhoneCall,
-    label: "1:1 call",
-    value: "Paid",
-    detail:
-      "One-on-one guidance tailored specifically to your wellness needs. Click Enroll to book.",
+    label: { en: "1:1 call", hi: "1:1 कॉल" },
+    value: { en: "Paid", hi: "सशुल्क" },
+    detail: {
+      en: "One-on-one guidance tailored specifically to your wellness needs. Click Enroll to book.",
+      hi: "आपकी सेहत की ज़रूरतों के हिसाब से खास आपके लिए व्यक्तिगत मार्गदर्शन। बुक करने के लिए \"जुड़ें\" पर क्लिक करें।",
+    },
   },
   {
     Icon: MapPin,
-    label: "Location",
-    value: "Surat, India",
-    detail: "319-321, Highfield Ascot, VIP Road, Vesu, Surat, Gujarat, 395007, India",
+    label: { en: "Location", hi: "स्थान" },
+    value: { en: "Surat, India", hi: "सूरत, भारत" },
+    detail: {
+      en: "319-321, Highfield Ascot, VIP Road, Vesu, Surat, Gujarat, 395007, India",
+      hi: "319-321, Highfield Ascot, VIP Road, Vesu, Surat, Gujarat, 395007, India",
+    },
   },
 ];
 
@@ -37,22 +47,24 @@ const DURATION = 550; // ms — keep in sync with duration-[550ms] below
 
 /** Front of a card: the small stat button exactly as it looks at rest. */
 function CardFace({ item }: { item: (typeof items)[number] }) {
+  const { t } = useLang();
   return (
     <>
       <div className="flex size-[27px] items-center justify-center rounded-full border-[1.5px] border-[#b89a5a] bg-[#f5edd9]">
         <item.Icon size={14} strokeWidth={1.75} className="text-[#7a6a55]" />
       </div>
       <p className="w-full text-center text-[9px] font-medium uppercase tracking-[0.3px] text-[#4a3d2e]">
-        {item.label}
+        {t(item.label)}
       </p>
       <p className="w-full text-center text-[11px] font-bold leading-tight text-[#3d3326]">
-        {item.value}
+        {t(item.value)}
       </p>
     </>
   );
 }
 
 export default function ProgramOverview() {
+  const { t } = useLang();
   const rowRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -105,7 +117,7 @@ export default function ProgramOverview() {
       >
         {items.map((it, idx) => (
           <button
-            key={it.label}
+            key={it.label.en}
             ref={(el) => {
               cardRefs.current[idx] = el;
             }}
@@ -128,7 +140,7 @@ export default function ProgramOverview() {
             id="program-overview-detail"
             role="region"
             aria-live="polite"
-            aria-label={`${item.label} details`}
+            aria-label={`${t(item.label)} – ${t({ en: "details", hi: "विवरण" })}`}
             onClick={close}
             className="absolute inset-y-0 z-10 cursor-pointer transition-all duration-[550ms] ease-[cubic-bezier(0.4,0,0.2,1)] [transform-style:preserve-3d] motion-reduce:transition-none"
             style={{
@@ -147,21 +159,21 @@ export default function ProgramOverview() {
               <div className="h-[2px] w-10 shrink-0 rounded-[2px] bg-[#b89959]" />
               <div className="flex w-full items-center gap-2">
                 <item.Icon size={16} strokeWidth={2} className="shrink-0 text-[#8b4e0a]" aria-hidden="true" />
-                <p className="text-sm font-semibold leading-5 tracking-[0.1px] text-[#3d3326]">{item.label}</p>
+                <p className="text-sm font-semibold leading-5 tracking-[0.1px] text-[#3d3326]">{t(item.label)}</p>
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     close();
                   }}
-                  aria-label="Close details"
+                  aria-label={t({ en: "Close details", hi: "विवरण बंद करें" })}
                   className="ml-auto flex size-6 shrink-0 items-center justify-center rounded-full text-[#7a6a55] hover:bg-[#f5edd9]"
                 >
                   <X size={14} strokeWidth={2} />
                 </button>
               </div>
               <p className="w-full text-xs font-medium leading-4 tracking-[0.4px] text-[#4a3d2e]">
-                {item.detail}
+                {t(item.detail)}
               </p>
             </div>
           </div>

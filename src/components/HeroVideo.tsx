@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Maximize, Minimize, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { useLang } from "@/i18n/LanguageProvider";
 
 // Hero video player.
 // - Shows the poster image first, then starts by itself after 2 seconds
@@ -34,6 +35,7 @@ export default function HeroVideo({
   /** Edge-to-edge: square corners, no shadow. */
   flush?: boolean;
 }) {
+  const { t } = useLang();
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const userActed = useRef(false);
@@ -185,7 +187,7 @@ export default function HeroVideo({
       ref={wrapRef}
       tabIndex={0}
       role="region"
-      aria-label={`${title} video player. Space to play or pause, arrow keys to skip 5 seconds.`}
+      aria-label={t({ en: `${title} video player. Space to play or pause, arrow keys to skip 5 seconds.`, hi: `${title} वीडियो प्लेयर। चलाने या रोकने के लिए स्पेस, 5 सेकंड आगे-पीछे के लिए ऐरो की।` })}
       onKeyDown={onKey}
       onMouseMove={started ? pokeControls : undefined}
       className={`group relative aspect-video w-full overflow-hidden bg-[#1a140f] outline-none focus-visible:ring-4 focus-visible:ring-[#d9a765] ${
@@ -219,7 +221,7 @@ export default function HeroVideo({
         <button
           type="button"
           onClick={togglePlay}
-          aria-label={`Play video: ${title}`}
+          aria-label={t({ en: `Play video: ${title}`, hi: `वीडियो चलाएँ: ${title}` })}
           className="absolute inset-0 flex items-center justify-center bg-black/10 transition-colors hover:bg-black/20"
         >
           <span className="flex size-16 items-center justify-center rounded-full bg-[rgba(61,51,38,0.82)] shadow-lg ring-4 ring-white/30 transition-transform group-hover:scale-105">
@@ -235,7 +237,7 @@ export default function HeroVideo({
           onClick={toggleMute}
           className="absolute right-3 top-3 flex min-h-11 items-center gap-2 rounded-full bg-[rgba(26,20,15,0.72)] px-4 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-[rgba(26,20,15,0.88)]"
         >
-          <VolumeX size={18} aria-hidden="true" /> Tap for sound
+          <VolumeX size={18} aria-hidden="true" /> {t({ en: "Tap for sound", hi: "आवाज़ के लिए टैप करें" })}
         </button>
       )}
 
@@ -247,7 +249,7 @@ export default function HeroVideo({
             onClick={replay}
             className="flex min-h-12 items-center gap-2.5 rounded-full bg-[#fffcf7] px-6 text-base font-bold text-[#1a140f] shadow-lg transition-transform hover:scale-105"
           >
-            <RotateCcw size={20} aria-hidden="true" /> Replay
+            <RotateCcw size={20} aria-hidden="true" /> {t({ en: "Replay", hi: "फिर से चलाएँ" })}
           </button>
         </div>
       )}
@@ -270,7 +272,7 @@ export default function HeroVideo({
             onPointerUp={() => setScrubbing(false)}
             onChange={(e) => seek(Number(e.target.value))}
             onKeyUp={() => setScrubbing(false)}
-            aria-label="Video timeline"
+            aria-label={t({ en: "Video timeline", hi: "वीडियो टाइमलाइन" })}
             aria-valuetext={`${fmt(time)} of ${fmt(duration)}`}
             className="video-seek h-6 w-full cursor-pointer"
             style={{ "--pct": `${pct}%` } as React.CSSProperties}
@@ -279,7 +281,7 @@ export default function HeroVideo({
             <button
               type="button"
               onClick={phase === "ended" ? replay : togglePlay}
-              aria-label={phase === "playing" ? "Pause" : phase === "ended" ? "Replay" : "Play"}
+              aria-label={phase === "playing" ? t({ en: "Pause", hi: "रोकें" }) : phase === "ended" ? t({ en: "Replay", hi: "फिर से चलाएँ" }) : t({ en: "Play", hi: "चलाएँ" })}
               className="flex size-11 items-center justify-center rounded-full hover:bg-white/15"
             >
               {phase === "playing" ? (
@@ -293,7 +295,7 @@ export default function HeroVideo({
             <button
               type="button"
               onClick={toggleMute}
-              aria-label={muted ? "Turn sound on" : "Mute"}
+              aria-label={muted ? t({ en: "Turn sound on", hi: "आवाज़ चालू करें" }) : t({ en: "Mute", hi: "आवाज़ बंद करें" })}
               className="flex size-11 items-center justify-center rounded-full hover:bg-white/15"
             >
               {muted ? <VolumeX size={20} aria-hidden="true" /> : <Volume2 size={20} aria-hidden="true" />}
@@ -304,7 +306,7 @@ export default function HeroVideo({
             <button
               type="button"
               onClick={toggleFull}
-              aria-label={isFull ? "Exit full screen" : "Full screen"}
+              aria-label={isFull ? t({ en: "Exit full screen", hi: "फ़ुल स्क्रीन बंद करें" }) : t({ en: "Full screen", hi: "फ़ुल स्क्रीन" })}
               className="ml-auto flex size-11 items-center justify-center rounded-full hover:bg-white/15"
             >
               {isFull ? <Minimize size={20} aria-hidden="true" /> : <Maximize size={20} aria-hidden="true" />}

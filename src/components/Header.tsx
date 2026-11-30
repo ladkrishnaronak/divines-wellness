@@ -3,19 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useLang } from "@/i18n/LanguageProvider";
 
 const navLinks = [
-  { label: "Home", href: "/" },
-  { label: "Stories", href: "/stories" },
-  { label: "Articles", href: "/articles" },
-  { label: "FAQ", href: "/faq" },
-  { label: "Contact Us", href: "/contact" },
-  { label: "Enroll Now", href: "/enroll" },
+  { label: { en: "Home", hi: "होम" }, href: "/" },
+  { label: { en: "Stories", hi: "कहानियाँ" }, href: "/stories" },
+  { label: { en: "Articles", hi: "लेख" }, href: "/articles" },
+  { label: { en: "FAQ", hi: "सामान्य प्रश्न" }, href: "/faq" },
+  { label: { en: "Contact Us", hi: "संपर्क करें" }, href: "/contact" },
+  { label: { en: "Enroll Now", hi: "अभी जुड़ें" }, href: "/enroll" },
 ];
 
 export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { t } = useLang();
 
   return (
     <>
@@ -25,7 +27,7 @@ export default function Header() {
           <div className="flex min-w-0 items-center gap-2 sm:gap-3.5">
             {/* Hamburger Menu */}
             <button
-              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-label={menuOpen ? t({ en: "Close menu", hi: "मेनू बंद करें" }) : t({ en: "Open menu", hi: "मेनू खोलें" })}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
               className="flex shrink-0 flex-col gap-1 h-6 w-6 items-center justify-center text-white hover:opacity-80"
@@ -61,7 +63,7 @@ export default function Header() {
             href="/enroll"
             className="shrink-0 whitespace-nowrap rounded-[6px] border-[1.5px] border-white px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 sm:px-5 sm:py-2 sm:text-base"
           >
-            Enroll
+            {t({ en: "Enroll", hi: "जुड़ें" })}
           </Link>
         </div>
       </header>
@@ -88,7 +90,7 @@ export default function Header() {
 
               return (
                 <Link
-                  key={link.label}
+                  key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? "page" : undefined}
@@ -98,7 +100,7 @@ export default function Header() {
                       : "font-normal text-[#fffdf8] hover:bg-white/10"
                   }`}
                 >
-                  {link.label}
+                  {t(link.label)}
                 </Link>
               );
             })}

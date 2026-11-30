@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MapPin, Phone, Mail } from "lucide-react";
+import { T } from "@/i18n/LanguageProvider";
 
 export const metadata: Metadata = {
   title: "Contact Us | Divines Wellness Program",
@@ -49,24 +50,27 @@ function TwitterIcon(props: { size: number; className?: string }) {
 const contactRows = [
   {
     Icon: MapPin,
-    label: "Our Location",
-    action: "Open location in Google Maps",
+    label: { en: "Our Location", hi: "हमारा पता" },
+    action: "Open location in Google Maps / Google Maps में लोकेशन खोलें",
     href: "https://maps.app.goo.gl/hE52bo27C2eADaPAA",
-    lines: ["319-321, 4th Floor, Highfield Ascot, VIP Road, Vesu, Surat 395007"],
+    lines: [{ en: "319-321, 4th Floor, Highfield Ascot, VIP Road, Vesu, Surat 395007", hi: "319-321, 4th Floor, Highfield Ascot, VIP Road, Vesu, Surat 395007" }],
   },
   {
     Icon: Phone,
-    label: "Call or WhatsApp",
-    action: "Call +91 70161 00775",
+    label: { en: "Call or WhatsApp", hi: "कॉल या WhatsApp" },
+    action: "Call +91 70161 00775 / +91 70161 00775 पर कॉल करें",
     href: "tel:+917016100775",
-    lines: ["+91 78620 83619 (WhatsApp)", "+91 70161 00775 (Call)"],
+    lines: [
+      { en: "+91 78620 83619 (WhatsApp)", hi: "+91 78620 83619 (WhatsApp)" },
+      { en: "+91 70161 00775 (Call)", hi: "+91 70161 00775 (कॉल)" },
+    ],
   },
   {
     Icon: Mail,
-    label: "Email Us",
-    action: "Email thedivineshealth@gmail.com",
+    label: { en: "Email Us", hi: "हमें ईमेल करें" },
+    action: "Email thedivineshealth@gmail.com / ईमेल करें",
     href: "mailto:thedivineshealth@gmail.com",
-    lines: ["thedivineshealth@gmail.com"],
+    lines: [{ en: "thedivineshealth@gmail.com", hi: "thedivineshealth@gmail.com" }],
   },
 ];
 
@@ -90,7 +94,7 @@ export default function ContactPage() {
           The design has no subtitle under the title, so none is shown here. */}
       <div className="flex w-full max-w-2xl flex-col items-start pb-2 pt-6 px-6">
         <h1 className="w-full text-2xl font-semibold leading-[1.3] tracking-[-0.2px] text-[#1a140f]">
-          Contact Us
+          <T en="Contact Us" hi="संपर्क करें" />
         </h1>
       </div>
 
@@ -99,7 +103,7 @@ export default function ContactPage() {
         {contactRows.map(({ Icon, label, action, href, lines }) => {
           const external = href.startsWith("http");
           return (
-            <div key={label} className="flex w-full items-center gap-4 rounded-[16px] p-4">
+            <div key={label.en} className="flex w-full items-center gap-4 rounded-[16px] p-4">
               {/* The round icon is the tap target: opens Maps / dialer / email app */}
               <a
                 href={href}
@@ -112,10 +116,10 @@ export default function ContactPage() {
                 <Icon size={20} strokeWidth={2} className="text-white" aria-hidden="true" />
               </a>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <p className="text-xl font-semibold leading-[1.4] text-[#1a140f]">{label}</p>
+                <p className="text-xl font-semibold leading-[1.4] text-[#1a140f]"><T {...label} /></p>
                 {lines.map((text) => (
-                  <p key={text} className="text-sm leading-[1.6] text-[#2e261c]">
-                    {text}
+                  <p key={text.en} className="text-sm leading-[1.6] text-[#2e261c]">
+                    <T {...text} />
                   </p>
                 ))}
               </div>
@@ -168,7 +172,7 @@ export default function ContactPage() {
         <div className="relative flex w-full flex-col items-center gap-[15px] px-6 pb-[max(16px,env(safe-area-inset-bottom))]">
           <div className="flex w-full flex-col items-center gap-3">
             <p className="text-base font-medium leading-[1.5] tracking-[0.1px] text-[#b56f4a]">
-              Connect with us
+              <T en="Connect with us" hi="हमसे जुड़ें" />
             </p>
             <div className="flex items-center justify-center gap-3.5">
               {socials.map(({ Icon, label, href }) =>
@@ -197,7 +201,7 @@ export default function ContactPage() {
             </div>
           </div>
           <p className="text-center text-[11px] font-medium leading-[1.4] tracking-[0.3px] text-[#2e261c] opacity-80">
-            © 2026 The Divines Health. All rights reserved.
+            <T en="© 2026 The Divines Health. All rights reserved." hi="© 2026 The Divines Health. सर्वाधिकार सुरक्षित।" />
           </p>
         </div>
       </footer>
