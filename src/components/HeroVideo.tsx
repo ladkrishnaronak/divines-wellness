@@ -5,14 +5,16 @@ import { Maximize, Minimize, Pause, Play, RotateCcw, Volume2, VolumeX } from "lu
 import { useLang } from "@/i18n/LanguageProvider";
 
 // Hero video player.
-// - Shows the poster image first, then starts by itself after 2 seconds
-//   (muted, because browsers block autoplay with sound). A "Tap for sound"
-//   button turns sound on. Tapping Play yourself starts it with sound.
+// - Starts by itself as soon as it is on screen, WITH sound. A "Tap to mute"
+//   button turns the sound off.
+// - Some browsers block sound until the visitor has tapped/clicked the page
+//   once. If that happens the video still starts (silently), and the sound
+//   turns on by itself at the visitor's first tap or key press anywhere.
 // - Bottom bar: play/pause, time, a timeline you can drag to any second,
 //   sound and full screen. At the end a Replay button appears.
 // - Does not autoplay for people who ask their device to reduce motion.
 
-const AUTOPLAY_DELAY = 2000;
+const AUTOPLAY_DELAY = 150; // ms — near-instant, like YouTube
 
 function fmt(s: number) {
   if (!Number.isFinite(s) || s < 0) s = 0;
@@ -39,6 +41,7 @@ export default function HeroVideo({
   const wrapRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const userActed = useRef(false);
+  const userMuted = useRef(false); // the visitor chose to mute
   const hideTimer = useRef<number | undefined>(undefined);
 
   const [phase, setPhase] = useState<Phase>("poster");
@@ -68,7 +71,7 @@ export default function HeroVideo({
     }
   }, []);
 
-  // Autoplay 2 seconds after the player is on screen.
+  // Autoplay (with sound) as soon as the player is on screen.
   useEffect(() => {
     const el = wrapRef.current;
     if (!el) return;
@@ -79,11 +82,11 @@ export default function HeroVideo({
         window.clearTimeout(timer);
         if (entry.isIntersecting && !userActed.current) {
           timer = window.setTimeout(() => {
-            if (!userActed.current) play(false);
+            if (!userActed.current) play(true);
           }, AUTOPLAY_DELAY);
         }
       },
-      { threshold: 0.5 }
+      { threshold: 0.25 }
     );
     io.observe(el);
     return () => {
@@ -91,6 +94,28 @@ export default function HeroVideo({
       window.clearTimeout(timer);
     };
   }, [play]);
+
+  // If the browser blocked sound, turn it on at the visitor's first tap,
+  // click or key press anywhere on the page (taps on the player itself are
+  // handled by its own buttons).
+  useEffect(() => {
+    const unlock = (e: Event) => {
+      const v = videoRef.current;
+      if (!v || userMuted.current) return;
+      if (wrapRef.current?.contains(e.target as Node)) return;
+      if (v.muted && !v.paused) {
+        v.muted = false;
+        setMuted(false);
+      }
+    };
+    const opts = { capture: true, passive: true } as const;
+    document.addEventListener("pointerdown", unlock, opts);
+    document.addEventListener("keydown", unlock, opts);
+    return () => {
+      document.removeEventListener("pointerdown", unlock, opts);
+      document.removeEventListener("keydown", unlock, opts);
+    };
+  }, []);
 
   // Keep the controls visible while paused; fade them out while playing.
   const pokeControls = useCallback(() => {
@@ -135,6 +160,7 @@ export default function HeroVideo({
     const v = videoRef.current;
     if (!v) return;
     v.muted = !v.muted;
+    userMuted.current = v.muted;
     setMuted(v.muted);
     pokeControls();
   }
@@ -200,7 +226,7 @@ export default function HeroVideo({
         poster={poster}
         playsInline
         muted
-        preload="metadata"
+        preload="auto"
         onClick={togglePlay}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
         onDurationChange={(e) => setDuration(e.currentTarget.duration)}
@@ -230,14 +256,22 @@ export default function HeroVideo({
         </button>
       )}
 
-      {/* Sound nudge while autoplaying silently */}
-      {phase === "playing" && muted && (
+      {/* Sound pill: "Tap to mute" while sound is on, "Tap for sound" if muted */}
+      {phase === "playing" && (
         <button
           type="button"
           onClick={toggleMute}
           className="absolute right-3 top-3 flex min-h-11 items-center gap-2 rounded-full bg-[rgba(26,20,15,0.72)] px-4 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-[rgba(26,20,15,0.88)]"
         >
-          <VolumeX size={18} aria-hidden="true" /> {t({ en: "Tap for sound", hi: "आवाज़ के लिए टैप करें" })}
+          {muted ? (
+            <>
+              <VolumeX size={18} aria-hidden="true" /> {t({ en: "Tap for sound", hi: "आवाज़ के लिए टैप करें" })}
+            </>
+          ) : (
+            <>
+              <Volume2 size={18} aria-hidden="true" /> {t({ en: "Tap to mute", hi: "आवाज़ बंद करने के लिए टैप करें" })}
+            </>
+          )}
         </button>
       )}
 
