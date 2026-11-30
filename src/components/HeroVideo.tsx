@@ -14,7 +14,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 //   sound and full screen. At the end a Replay button appears.
 // - Does not autoplay for people who ask their device to reduce motion.
 
-const AUTOPLAY_DELAY = 150; // ms — near-instant, like YouTube
+const AUTOPLAY_DELAY = 1000; // ms — 1 second of poster, then play
 
 function fmt(s: number) {
   if (!Number.isFinite(s) || s < 0) s = 0;
