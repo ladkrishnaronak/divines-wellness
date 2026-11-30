@@ -151,14 +151,14 @@ export default function ProgramJourney() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm overflow-hidden rounded-2xl bg-[#faf3e0] shadow-2xl max-h-[85vh] overflow-y-auto"
+            className="w-full max-w-sm overflow-hidden rounded-2xl bg-[#faf3e0] shadow-2xl max-h-[85vh] overflow-y-auto [transform:translateZ(0)]"
           >
             {/* Photo Hero — badge, close, title & tagline all overlay the image */}
             <div className="relative h-44 w-full shrink-0">
               <img
                 src={`/images/${selectedPillar.file}`}
                 alt={selectedPillar.title}
-                className="size-full object-cover"
+                className="block size-full object-cover"
               />
               <div
                 className="absolute inset-0"
