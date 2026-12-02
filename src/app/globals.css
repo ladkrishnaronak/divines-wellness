@@ -51,3 +51,10 @@ body {
 
 /* Health Score focus mode: hide the menu and Enroll while someone is answering */
 body[data-focus="assessment"] .focus-hide { display: none; }
+
+/* Homepage "Get your health score" hero CTA: swaying leaf + nudging arrow */
+.hs-cta .hs-leaf { transform-origin: 50% 100%; animation: hs-sway 2.8s ease-in-out infinite; }
+.hs-cta .hs-arrow { display: inline-block; animation: hs-nudge 2.8s ease-in-out infinite; }
+@keyframes hs-sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 55% { transform: rotate(10deg); } }
+@keyframes hs-nudge { 0%, 60%, 100% { transform: translateX(0); } 75% { transform: translateX(5px); } }
+@media (prefers-reduced-motion: reduce) { .hs-cta .hs-leaf, .hs-cta .hs-arrow { animation: none; } }
