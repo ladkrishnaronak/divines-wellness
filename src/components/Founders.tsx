@@ -54,7 +54,9 @@ const founders = [
     eyebrow: "Director",
     name: "Dr. Kiritkumar Solanki",
     role: "MBBS, Occupational Health Physician & Mind Coach",
-    file: "founder-kiritkumar.jpg",
+    file: "founder-kiritkumar-crop.jpg",
+    // Cropped to the real photo only (the original had stretched, smeared sides). Replace with the client's original photo when available.
+    objectPosition: "50% 25%",
     bio: [
       "With a journey in lifestyle health dating back to 2004, Dr. Kiritkumar Solanki brings extensive experience in corporate healthcare across four multinational companies (MNCs). As an MBBS physician and lifelong yoga practitioner, he understands the deep connection between workplace well-being, lifestyle choices, and long-term health.",
       "Combining medical expertise with yoga, individual counselling, corporate group sessions, and mind coaching, Dr. Solanki empowers individuals to prevent and manage lifestyle diseases through greater self-awareness and sustainable lifestyle changes. At The Divines Wellness, his mission is to promote holistic well-being by addressing the root causes of ill health and helping people lead healthier, more balanced lives.",
@@ -103,7 +105,12 @@ export default function Founders() {
             >
               {/* Photo is flush with the card edges; the card's own radius rounds the top */}
               <div className="h-[193px] w-full shrink-0 overflow-hidden">
-                <img src={`/images/${founder.file}`} alt={founder.name} className="size-full object-cover" />
+                <img
+                  src={`/images/${founder.file}`}
+                  alt={founder.name}
+                  className="size-full object-cover"
+                  style={founder.objectPosition ? { objectPosition: founder.objectPosition } : undefined}
+                />
               </div>
 
               <div className="flex w-full flex-col gap-2.5 p-5 pb-6">
@@ -126,7 +133,16 @@ export default function Founders() {
                       <p className="mt-4 italic text-[#7a6642]">&ldquo;{founder.quote}&rdquo;</p>
                     </>
                   ) : (
-                    <p className="line-clamp-3">{founder.bio[0]}</p>
+                    // 3 lines, last line fades out instead of an ellipsis
+                    <p
+                      className="max-h-[60px] overflow-hidden"
+                      style={{
+                        WebkitMaskImage: "linear-gradient(to bottom, #000 30px, transparent 60px)",
+                        maskImage: "linear-gradient(to bottom, #000 30px, transparent 60px)",
+                      }}
+                    >
+                      {founder.bio[0]}
+                    </p>
                   )}
                 </div>
 
