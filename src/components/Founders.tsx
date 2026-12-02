@@ -135,9 +135,24 @@ export default function Founders() {
                   onClick={() => setExpandedId(isOpen ? null : idx)}
                   aria-expanded={isOpen}
                   aria-controls={`founder-bio-${idx}`}
-                  className="mt-1 w-fit text-left text-sm font-semibold leading-5 tracking-[0.1px] text-[#7a6642] hover:underline"
+                  className="mt-1 inline-flex w-fit items-center gap-1 text-left text-sm font-semibold leading-5 tracking-[0.1px] text-[#7a6642] hover:underline"
                 >
-                  {isOpen ? t({ en: "Show Less ↑", hi: "कम दिखाएँ ↑" }) : t({ en: "Read More ↓", hi: "और पढ़ें ↓" })}
+                  {isOpen ? t({ en: "Show less", hi: "कम दिखाएँ" }) : t({ en: "Read more", hi: "और पढ़ें" })}
+                  {/* Chevron = expand/collapse in place (an arrow would suggest scrolling) */}
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
                 </button>
               </div>
             </article>
