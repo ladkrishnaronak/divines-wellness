@@ -7,7 +7,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 // Copy and styles follow Figma "Founders" (node 7:104) → Persona Cards 426:1024 / 426:1035.
 const founders = [
   {
-    eyebrow: "Founder & Director",
+    eyebrow: "Founder",
     name: "Dr. Neha Solanki",
     role: "Homeopathic Physician & Wellness Expert",
     file: "founder-neha.jpg",
@@ -17,7 +17,7 @@ const founders = [
     ],
     quote: "True healing begins at the root.",
     hi: {
-      eyebrow: "संस्थापक और निदेशक",
+      eyebrow: "संस्थापक",
       name: "डॉ. नेहा सोलंकी",
       role: "होम्योपैथिक चिकित्सक और वेलनेस विशेषज्ञ",
       bio: [
