@@ -24,9 +24,19 @@ function BackIcon() {
   );
 }
 
-function Plant({ t, n, newest = -1, blooms = 0 }: { t: Strings; n: number; newest?: number; blooms?: number }) {
+function Plant({ t, n, newest = -1, blooms = 0, zoom = false }: { t: Strings; n: number; newest?: number; blooms?: number; zoom?: boolean }) {
   // Static SVG string built from numbers and our own label text only.
-  return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: plantSvg(n, newest, blooms, t.plantAria(n, blooms)) }} />;
+  let svg = plantSvg(n, newest, blooms, t.plantAria(n, blooms));
+  if (zoom) {
+    // Question screen: crop the empty sky above the plant so it fills its circle, zooming out as it grows.
+    // The crop is a square centred on the plant, big enough that the whole plant and its ground
+    // shadow (ellipse 90–230 × 203–213) sit inside the circle.
+    const top = (n ? 168 - 8 - (n - 1) * 13 - 14 : 154) - 12;
+    const cy = (top + 213) / 2;
+    const r = Math.max(Math.hypot(70, 213 - cy), cy - top) * 1.08;
+    svg = svg.replace('viewBox="40 0 240 214"', `viewBox="${(160 - r).toFixed(1)} ${(cy - r).toFixed(1)} ${(2 * r).toFixed(1)} ${(2 * r).toFixed(1)}"`).replace("xMidYMax meet", "xMidYMid meet");
+  }
+  return <span style={{ display: "contents" }} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export default function HealthScore() {
@@ -127,7 +137,7 @@ export default function HealthScore() {
                     <i key={k} className={k < i || (k === i && answers[i] !== null) ? s.done : k === i ? s.cur : undefined} />
                   ))}
                 </div>
-                <div className={s.stagecard}><Plant t={t} n={answered} newest={newest} /></div>
+                <div className={cx(s.stagecard, s.ringStage)}><span className={s.plantRing}><Plant t={t} n={answered} newest={newest} zoom /></span></div>
               </div>
               <div className={s.qbody}>
                 <p className={s.stmt} id="hs-statement">{t.QS[i][1]}</p>
