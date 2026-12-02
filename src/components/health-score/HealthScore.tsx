@@ -332,7 +332,7 @@ function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[];
         </div>
       </div>
       <div className={s.wrap}>
-        <div className={cx(s.ccard, s.next)}><p className={s.overline}>{t.nextStep}</p><p className={s.body}>{band.step}</p></div>
+        <div className={cx(s.ccard, s.next)}><h3 className={s.h3}>{t.nextStep}</h3><p className={s.body}>{band.step}</p></div>
       </div>
 
       <div className={s.resActions}>
