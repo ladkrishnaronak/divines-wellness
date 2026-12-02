@@ -7,7 +7,7 @@ import { useLang } from "@/i18n/LanguageProvider";
 // Copy and styles follow Figma "Founders" (node 7:104) → Persona Cards 426:1024 / 426:1035.
 const founders = [
   {
-    eyebrow: "Founder & Director",
+    eyebrow: "Founder",
     name: "Dr. Neha Solanki",
     role: "Homeopathic Physician & Wellness Expert",
     file: "founder-neha.jpg",
@@ -17,7 +17,7 @@ const founders = [
     ],
     quote: "True healing begins at the root.",
     hi: {
-      eyebrow: "संस्थापक और निदेशक",
+      eyebrow: "संस्थापक",
       name: "डॉ. नेहा सोलंकी",
       role: "होम्योपैथिक चिकित्सक और वेलनेस विशेषज्ञ",
       bio: [
@@ -54,7 +54,9 @@ const founders = [
     eyebrow: "Director",
     name: "Dr. Kiritkumar Solanki",
     role: "MBBS, Occupational Health Physician & Mind Coach",
-    file: "founder-kiritkumar.jpg",
+    // Smeared, stretched sides of the original replaced with a soft light background (same framing as the other photos).
+    // Replace with the client's original photo when available.
+    file: "founder-kiritkumar-clean.jpg",
     bio: [
       "With a journey in lifestyle health dating back to 2004, Dr. Kiritkumar Solanki brings extensive experience in corporate healthcare across four multinational companies (MNCs). As an MBBS physician and lifelong yoga practitioner, he understands the deep connection between workplace well-being, lifestyle choices, and long-term health.",
       "Combining medical expertise with yoga, individual counselling, corporate group sessions, and mind coaching, Dr. Solanki empowers individuals to prevent and manage lifestyle diseases through greater self-awareness and sustainable lifestyle changes. At The Divines Wellness, his mission is to promote holistic well-being by addressing the root causes of ill health and helping people lead healthier, more balanced lives.",
@@ -103,7 +105,7 @@ export default function Founders() {
             >
               {/* Photo is flush with the card edges; the card's own radius rounds the top */}
               <div className="h-[193px] w-full shrink-0 overflow-hidden">
-                <img src={`/images/${founder.file}`} alt={founder.name} className="size-full object-cover" />
+<img src={`/images/${founder.file}`} alt={founder.name} className="size-full object-cover" />
               </div>
 
               <div className="flex w-full flex-col gap-2.5 p-5 pb-6">
@@ -126,7 +128,16 @@ export default function Founders() {
                       <p className="mt-4 italic text-[#7a6642]">&ldquo;{founder.quote}&rdquo;</p>
                     </>
                   ) : (
-                    <p className="line-clamp-3">{founder.bio[0]}</p>
+                    // 3 lines, last line fades out instead of an ellipsis
+                    <p
+                      className="max-h-[60px] overflow-hidden"
+                      style={{
+                        WebkitMaskImage: "linear-gradient(to bottom, #000 30px, transparent 60px)",
+                        maskImage: "linear-gradient(to bottom, #000 30px, transparent 60px)",
+                      }}
+                    >
+                      {founder.bio[0]}
+                    </p>
                   )}
                 </div>
 
@@ -135,9 +146,24 @@ export default function Founders() {
                   onClick={() => setExpandedId(isOpen ? null : idx)}
                   aria-expanded={isOpen}
                   aria-controls={`founder-bio-${idx}`}
-                  className="mt-1 w-fit text-left text-sm font-semibold leading-5 tracking-[0.1px] text-[#7a6642] hover:underline"
+                  className="mt-1 inline-flex w-fit items-center gap-1 text-left text-sm font-semibold leading-5 tracking-[0.1px] text-[#7a6642] hover:underline"
                 >
-                  {isOpen ? t({ en: "Show Less ↑", hi: "कम दिखाएँ ↑" }) : t({ en: "Read More ↓", hi: "और पढ़ें ↓" })}
+                  {isOpen ? t({ en: "Show less", hi: "कम दिखाएँ" }) : t({ en: "Read more", hi: "और पढ़ें" })}
+                  {/* Chevron = expand/collapse in place (an arrow would suggest scrolling) */}
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
                 </button>
               </div>
             </article>
