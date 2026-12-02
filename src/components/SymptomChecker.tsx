@@ -70,9 +70,6 @@ export default function SymptomChecker() {
           </button>
         </div>
 
-        <p className="text-[10px] font-bold uppercase text-[#8b4e0a]">
-          {t({ en: "Tap each one you experience", hi: "जो-जो आप महसूस करते हैं, उन पर टैप करें" })}
-        </p>
       </div>
 
       {/* Symptom Grid with Swap Animation */}

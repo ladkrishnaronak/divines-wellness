@@ -52,6 +52,14 @@ export default function HealthScore() {
     return () => window.removeEventListener("resize", fit);
   }, []);
 
+  // Focus mode: while answering (statements + details), the site header hides the
+  // hamburger menu and Enroll button so people don't leave mid-assessment by accident.
+  useEffect(() => {
+    const focus = step === "question" || step === "details";
+    if (focus) document.body.dataset.focus = "assessment"; else delete document.body.dataset.focus;
+    return () => { delete document.body.dataset.focus; };
+  }, [step]);
+
   const go = (next: Step) => {
     setStep(next);
     requestAnimationFrame(() => window.scrollTo({ top: 0 }));
@@ -93,6 +101,12 @@ export default function HealthScore() {
                   </div>
                 </div>
                 <p className={s.body}>{t.introBody}</p>
+                {/* Scale anchors: what 0 and 10 mean, shown before the first statement */}
+                <div className={s.scaleKey} aria-label={t.rateH}>
+                  <p className={s.overline}>{t.rateH}</p>
+                  <div className={s.keyRow}><span className={s.keyBox} aria-hidden="true">0</span><span className={s.body}><span className={s.srOnly}>0: </span>{t.rate0}</span></div>
+                  <div className={s.keyRow}><span className={s.keyBox} aria-hidden="true">10</span><span className={s.body}><span className={s.srOnly}>10: </span>{t.rate10}</span></div>
+                </div>
               </div>
               <div className={s.actions}>
                 <button className={cx(s.btn, s.hug)} onClick={() => { setI(0); setNewest(-1); go("question"); }}>{t.start}</button>

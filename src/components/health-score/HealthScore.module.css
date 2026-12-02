@@ -131,3 +131,9 @@
 .hi .stmt{line-height:1.45}
 .hi .h1,.hi .h2{line-height:1.35}
 @media (prefers-reduced-motion:reduce){.root *{animation:none!important;transition:none!important}}
+
+/* Scale anchors on the intro (what 0 and 10 mean) */
+.scaleKey{display:flex;flex-direction:column;gap:10px;background:var(--cream);border-radius:16px;padding:16px}
+.keyRow{display:flex;align-items:center;gap:12px}
+.keyBox{flex:none;width:44px;height:36px;display:grid;place-items:center;border:1.5px solid var(--brown-mid);border-radius:8px;background:var(--primary-bg);font-weight:600;font-size:15px;color:var(--heading)}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

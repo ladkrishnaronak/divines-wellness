@@ -30,7 +30,7 @@ export default function Header() {
               aria-label={menuOpen ? t({ en: "Close menu", hi: "मेनू बंद करें" }) : t({ en: "Open menu", hi: "मेनू खोलें" })}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(!menuOpen)}
-              className="flex shrink-0 flex-col gap-1 h-6 w-6 items-center justify-center text-white hover:opacity-80"
+              className="focus-hide flex shrink-0 flex-col gap-1 h-6 w-6 items-center justify-center text-white hover:opacity-80"
             >
               <div className="h-0.5 w-4.5 bg-white rounded-sm" />
               <div className="h-0.5 w-4.5 bg-white rounded-sm" />
@@ -61,7 +61,7 @@ export default function Header() {
           {/* Right Section - Enroll Button */}
           <Link
             href="/enroll"
-            className="shrink-0 whitespace-nowrap rounded-[6px] border-[1.5px] border-white px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 sm:px-5 sm:py-2 sm:text-base"
+            className="focus-hide shrink-0 whitespace-nowrap rounded-[6px] border-[1.5px] border-white px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 sm:px-5 sm:py-2 sm:text-base"
           >
             {t({ en: "Enroll", hi: "जुड़ें" })}
           </Link>
