@@ -47,16 +47,16 @@ const DURATION = 550; // ms — keep in sync with duration-[550ms] below
 
 /** Front of a card: the small stat button exactly as it looks at rest. */
 function CardFace({ item }: { item: (typeof items)[number] }) {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   return (
     <>
-      <div className="flex size-[27px] items-center justify-center rounded-full border-[1.5px] border-[#b89a5a] bg-[#f5edd9]">
-        <item.Icon size={14} strokeWidth={1.75} className="text-[#7a6a55]" />
+      <div className="flex size-[clamp(27px,8vw,34px)] items-center justify-center rounded-full border-[1.5px] border-[#b89a5a] bg-[#f5edd9]">
+        <item.Icon size={16} strokeWidth={1.75} className="text-[#7a6a55]" />
       </div>
-      <p className="w-full text-center text-[9px] font-medium uppercase tracking-[0.3px] text-[#4a3d2e]">
+      <p className="w-full text-center text-[clamp(9px,2.8vw,12px)] font-medium uppercase leading-tight tracking-[0.3px] whitespace-nowrap text-[#4a3d2e]">
         {t(item.label)}
       </p>
-      <p className="w-full text-center text-[11px] font-bold leading-tight text-[#3d3326]">
+      <p className={`w-full text-center ${lang === "hi" ? "text-[clamp(10px,2.75vw,12.5px)]" : "text-[clamp(11px,3.15vw,14px)]"} font-bold leading-tight whitespace-nowrap text-[#3d3326]`}>
         {t(item.value)}
       </p>
     </>
@@ -107,11 +107,11 @@ export default function ProgramOverview() {
   const item = active !== null ? items[active] : null;
 
   return (
-    <section className="w-full bg-white flex items-center justify-center px-3 py-3.5 shadow-[0px_2px_4px_rgba(0,0,0,0.04)]">
+    <section className="w-full bg-white flex items-center justify-center px-2.5 py-3.5 shadow-[0px_2px_4px_rgba(0,0,0,0.04)]">
       {/* The row keeps its layout; it only grows a little taller while a card is open */}
       <div
         ref={rowRef}
-        className={`relative flex w-full max-w-md items-center justify-center gap-2 transition-[min-height] duration-[550ms] ease-out [perspective:1200px] motion-reduce:transition-none ${
+        className={`relative flex w-full max-w-md items-center justify-center gap-1.5 transition-[min-height] duration-[550ms] ease-out [perspective:1200px] motion-reduce:transition-none ${
  expanded ? "min-h-[96px] " : "min-h-0"
  }`}
       >
@@ -125,7 +125,7 @@ export default function ProgramOverview() {
             onClick={() => toggle(idx)}
             aria-expanded={active === idx}
             aria-controls="program-overview-detail"
-            className={`flex w-1/4 max-w-[92px] flex-1 flex-col items-center justify-center gap-[3px] self-center rounded-[8px] border border-[#e8dcc8] bg-white py-[7px] shadow-[0px_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f5edd8]/40 ${
+            className={`flex w-1/4 min-w-0 flex-1 flex-col items-center justify-center gap-1 self-center rounded-[8px] border border-[#e8dcc8] bg-white px-0.5 py-2.5 shadow-[0px_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:bg-[#f5edd8]/40 ${
  active === idx ? "invisible" : ""
  }`}
           >
