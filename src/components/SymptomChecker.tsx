@@ -101,10 +101,10 @@ export default function SymptomChecker() {
         {/* Opens the My Health Score questionnaire (follows the site language) */}
         <Link
           href="/health-score"
-          className="hs-cta mt-3 flex h-[48px] w-[276px] max-w-full items-center justify-center gap-2 rounded-[8px] bg-[#3d3326] px-5 text-sm font-semibold leading-[1.4] tracking-[0.2px] text-white transition-colors hover:bg-[#262016] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c442]"
+          className="hs-cta mt-4 flex h-[60px] w-full max-w-[420px] items-center justify-center gap-2.5 rounded-[10px] bg-[#3d3326] px-5 text-lg font-semibold leading-[1.4] tracking-[0.2px] text-white transition-colors hover:bg-[#262016] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5c442]"
         >
           {/* Hero CTA: gold leaf gently sways, arrow nudges forward (motion off for reduced-motion users) */}
-          <svg className="hs-leaf" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <svg className="hs-leaf" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 21V11" stroke="#e6c594" strokeWidth="2" strokeLinecap="round" />
             <path d="M12 12C12 7 8 4 4 4c0 5 3 8 8 8Z" fill="#e6c594" />
             <path d="M12 14c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="#e6c594" opacity=".75" />
