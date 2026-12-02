@@ -235,6 +235,12 @@ function Details({ t, user, onBack, onSubmit }: { t: Strings; user: User; onBack
   );
 }
 
+function Check() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
+  );
+}
+
 function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[]; user: User; onRetake: () => void }) {
   const total = answers.reduce((a, b) => a + b, 0);
   const bi = bandIndex(total);
@@ -298,7 +304,7 @@ function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[];
         <div className={s.ccard}>
           <h3 className={s.h3}>{t.helpH}</h3>
           <p className={s.body}>{band.help}</p>
-          <div className={s.services}>{t.services.map((x) => <span key={x}>{x}</span>)}</div>
+          <div className={s.services}>{t.services.map((x) => <span key={x}><Check />{x}</span>)}</div>
         </div>
       </div>
       <div className={s.wrap}>
@@ -306,11 +312,14 @@ function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[];
       </div>
 
       <div className={s.resActions}>
+        <p className={s.sentBox} role="status">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6" /></svg>
+          <span>{t.sent(user.email)}</span>
+        </p>
         {/* TODO (client): booking link and WhatsApp number */}
         <a className={s.btn} href="/enroll" style={{ textDecoration: "none", display: "block" }}>{t.book}</a>
-        <button className={cx(s.btn, s.outline)} type="button">{t.wa}</button>
-        <button className={cx(s.btn, s.outline, s.thin)} type="button" onClick={onRetake}>{t.retake}</button>
-        <p className={s.sent}>{t.sent(user.email)}</p>
+        <button className={cx(s.btn, s.secondary)} type="button">{t.wa}</button>
+        <button className={s.textLink} type="button" onClick={onRetake}>{t.retake}</button>
         <p className={s.labelS}>{t.disclaimer}</p>
       </div>
     </div>

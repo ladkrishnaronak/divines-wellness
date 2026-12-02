@@ -40,7 +40,7 @@ en:{
  services:["Doctor consultation","Nutrition guidance","Therapeutic yoga","Mind coaching"],
  nextStep:"Your next step",
  book:"Book your consultation", wa:"Ask about the program on WhatsApp", retake:"Retake the assessment",
- sent:(e: string)=>`✓ Your result has been sent to ${e}`,
+ sent:(e: string)=>`Your result has been sent to ${e}`,
  disclaimer:"This score reflects your own answers about your current well-being. It is not a medical diagnosis.",
  plantAria:(n: number, b: number)=>`Plant with ${n} of 10 leaves${b?` and ${b} flowers`:""}`,
  QS:[
@@ -114,7 +114,7 @@ hi:{
  services:["डॉक्टर परामर्श","पोषण मार्गदर्शन","थेरेप्यूटिक योग","माइंड कोचिंग"],
  nextStep:"आपका अगला कदम",
  book:"अपना परामर्श बुक करें", wa:"व्हाट्सऐप पर प्रोग्राम के बारे में पूछें", retake:"असेसमेंट दोबारा करें",
- sent:(e: string)=>`✓ आपका परिणाम ${e} पर भेज दिया गया है`,
+ sent:(e: string)=>`आपका परिणाम ${e} पर भेज दिया गया है`,
  disclaimer:"यह स्कोर आपके वर्तमान स्वास्थ्य के बारे में आपके अपने जवाबों पर आधारित है। यह मेडिकल डायग्नोसिस नहीं है।",
  plantAria:(n: number, b: number)=>`पौधा: 10 में से ${n} पत्तियाँ${b?`, ${b} फूल`:""}`,
  QS:[
