@@ -109,9 +109,15 @@ export default function SymptomChecker() {
             <path d="M12 12C12 7 8 4 4 4c0 5 3 8 8 8Z" fill="#e6c594" />
             <path d="M12 14c0-4 3-7 8-7 0 4-3 7-8 7Z" fill="#e6c594" opacity=".75" />
           </svg>
-          <span>{t({ en: "Get your health score", hi: "अपना हेल्थ स्कोर देखें" })}</span>
+          <span>{t({ en: "Check My Health Score — Free", hi: "मेरा हेल्थ स्कोर देखें — मुफ़्त" })}</span>
           <span className="hs-arrow" aria-hidden="true">→</span>
         </Link>
+        <p className="mt-2 w-[300px] max-w-full text-xs leading-[1.5] text-[#4a3d2e]">
+          {t({
+            en: "Know your score, find what to improve, and see how Divines Wellness can guide you.",
+            hi: "अपना स्कोर जानें, समझें कि क्या सुधारना है, और देखें कि डिवाइन्स वेलनेस आपका मार्गदर्शन कैसे कर सकता है।",
+          })}
+        </p>
       </div>
     </section>
   );
