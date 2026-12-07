@@ -94,8 +94,8 @@ export default function SymptomChecker() {
         </p>
         <p className="w-[300px] max-w-full text-[13px] font-semibold text-[#3d3326]">
           {t({
-            en: "Divines Wellness Program helps you reset your lifestyle & restore your well-being holistically.",
-            hi: "डिवाइन्स वेलनेस प्रोग्राम आपकी जीवनशैली को फिर से सही दिशा देने और आपकी सेहत को समग्र (होलिस्टिक) तरीके से वापस लाने में मदद करता है।",
+            en: "Know your score, find what to improve, and see how Divines Wellness Program helps you reset your lifestyle & restore your well-being holistically.",
+            hi: "अपना स्कोर जानें, समझें कि क्या सुधारना है, और देखें कि डिवाइन्स वेलनेस प्रोग्राम कैसे आपकी जीवनशैली को फिर से सही दिशा देने और आपकी सेहत को समग्र (होलिस्टिक) तरीके से वापस लाने में मदद करता है।",
           })}
         </p>
         {/* Opens the My Health Score questionnaire (follows the site language) */}
@@ -112,12 +112,6 @@ export default function SymptomChecker() {
           <span>{t({ en: "Check My Health Score — Free", hi: "मेरा हेल्थ स्कोर देखें — मुफ़्त" })}</span>
           <span className="hs-arrow" aria-hidden="true">→</span>
         </Link>
-        <p className="mt-2 w-[300px] max-w-full text-xs leading-[1.5] text-[#4a3d2e]">
-          {t({
-            en: "Know your score, find what to improve, and see how Divines Wellness can guide you.",
-            hi: "अपना स्कोर जानें, समझें कि क्या सुधारना है, और देखें कि डिवाइन्स वेलनेस आपका मार्गदर्शन कैसे कर सकता है।",
-          })}
-        </p>
       </div>
     </section>
   );
