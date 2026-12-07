@@ -44,6 +44,9 @@ en:{
  nextStep:"Your next step",
  book:"Book your consultation", wa:"Ask about the program on WhatsApp", retake:"Retake the assessment",
  sent:(e: string)=>`Your result has been sent to ${e}`,
+ sending:"Sending your result…",
+ saved:"Your result is saved. Our team will share it with you soon.",
+ sendErr:"We couldn't save your result just now. Please take a screenshot of this page or WhatsApp us.",
  disclaimer:"This score reflects your own answers about your current well-being. It is not a medical diagnosis.",
  plantAria:(n: number, b: number)=>`Plant with ${n} of 10 leaves${b?` and ${b} flowers`:""}`,
  QS:[
@@ -121,6 +124,9 @@ hi:{
  nextStep:"आपका अगला कदम",
  book:"अपना परामर्श बुक करें", wa:"व्हाट्सऐप पर प्रोग्राम के बारे में पूछें", retake:"असेसमेंट दोबारा करें",
  sent:(e: string)=>`आपका परिणाम ${e} पर भेज दिया गया है`,
+ sending:"आपका परिणाम भेजा जा रहा है…",
+ saved:"आपका परिणाम सेव हो गया है। हमारी टीम जल्द ही इसे आपके साथ साझा करेगी।",
+ sendErr:"आपका परिणाम अभी सेव नहीं हो सका। कृपया इस पेज का स्क्रीनशॉट लें या हमें व्हाट्सऐप करें।",
  disclaimer:"यह स्कोर आपके वर्तमान स्वास्थ्य के बारे में आपके अपने जवाबों पर आधारित है। यह मेडिकल डायग्नोसिस नहीं है।",
  plantAria:(n: number, b: number)=>`पौधा: 10 में से ${n} पत्तियाँ${b?`, ${b} फूल`:""}`,
  QS:[

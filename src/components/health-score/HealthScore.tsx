@@ -4,7 +4,8 @@
 // Screens: intro → 10 statements (0–10) → details (name + email required, WhatsApp optional) → result.
 // Language: follows the site's own English / हिन्दी bar (LanguageToggle in the layout) via useLang().
 // The site Header (hamburger menu, Enroll) and language bar come from src/app/layout.tsx.
-// Data saving (Supabase + Google Sheet) and the result email are added in Phase 1 — see onSubmitDetails.
+// On "Reveal my score" the answers go to the Supabase function "health-score", which saves them,
+// adds a Google Sheet row and emails the result (see submitScore).
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLang } from "@/i18n/LanguageProvider";
@@ -13,6 +14,24 @@ import { I18N, BAND_META, bandIndex, plantSvg, type Strings } from "./content";
 
 type Step = "intro" | "question" | "details" | "result";
 type User = { name: string; whatsapp: string; email: string };
+type SendState = "sending" | "sent" | "saved" | "error";
+
+const HS_ENDPOINT = "https://bzcjglymgkaqqyomxdah.supabase.co/functions/v1/health-score";
+
+async function submitScore(u: User, answers: number[], language: string): Promise<SendState> {
+  try {
+    const res = await fetch(HS_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: u.name, email: u.email, whatsapp: u.whatsapp || undefined, language, answers, consent: true }),
+    });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data?.ok) return "error";
+    return data.emailed ? "sent" : "saved";
+  } catch {
+    return "error";
+  }
+}
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -46,6 +65,7 @@ export default function HealthScore() {
   const [i, setI] = useState(0);
   const [newest, setNewest] = useState(-1);
   const [user, setUser] = useState<User>({ name: "", whatsapp: "", email: "" });
+  const [send, setSend] = useState<SendState>("sending");
   const topRef = useRef<HTMLDivElement>(null);
   const t = I18N[lang];
 
@@ -158,7 +178,12 @@ export default function HealthScore() {
               t={t}
               user={user}
               onBack={() => { setI(9); setNewest(-1); go("question"); }}
-              onSubmit={(u) => { setUser(u); go("result"); }}
+              onSubmit={(u) => {
+                setUser(u);
+                setSend("sending");
+                go("result");
+                submitScore(u, answers as number[], lang).then(setSend);
+              }}
             />
           )}
 
@@ -167,6 +192,7 @@ export default function HealthScore() {
               t={t}
               answers={answers as number[]}
               user={user}
+              send={send}
               onRetake={() => { setAnswers(Array(10).fill(null)); setI(0); go("intro"); }}
             />
           )}
@@ -202,8 +228,7 @@ function Details({ t, user, onBack, onSubmit }: { t: Strings; user: User; onBack
     if (!emOk) { emailRef.current?.focus(); return; }
     if (!waOk) { waRef.current?.focus(); return; }
     if (!consent) return;
-    // Phase 1: save answers + contact + language to Supabase / Google Sheet and send the result email here.
-    // The email stays in English; when language is "hi" it adds a line: "Preferred language: Hindi".
+    // Saving + result email happen in submitScore (the email stays in English; Hindi adds "Preferred language: Hindi").
     onSubmit({ name: nm, email: em, whatsapp: wa });
   }
 
@@ -265,7 +290,7 @@ function Check() {
   );
 }
 
-function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[]; user: User; onRetake: () => void }) {
+function Result({ t, answers, user, send, onRetake }: { t: Strings; answers: number[]; user: User; send: SendState; onRetake: () => void }) {
   const total = answers.reduce((a, b) => a + b, 0);
   const bi = bandIndex(total);
   const meta = BAND_META[bi];
@@ -336,9 +361,11 @@ function Result({ t, answers, user, onRetake }: { t: Strings; answers: number[];
       </div>
 
       <div className={s.resActions}>
-        <p className={s.sentBox} role="status">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6" /></svg>
-          <span>{t.sent(user.email)}</span>
+        <p className={cx(s.sentBox, send === "sending" && s.sendWait, send === "error" && s.sendErr)} role="status">
+          {send === "sent" && (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-6" /></svg>
+          )}
+          <span>{send === "sent" ? t.sent(user.email) : send === "saved" ? t.saved : send === "error" ? t.sendErr : t.sending}</span>
         </p>
         {/* TODO (client): booking link and WhatsApp number */}
         <a className={s.btn} href="/enroll" style={{ textDecoration: "none", display: "block" }}>{t.book}</a>
