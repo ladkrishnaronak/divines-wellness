@@ -144,3 +144,15 @@
 .pstage .ringStage{display:flex;align-items:center;justify-content:center;padding-bottom:0;min-height:64px}
 .plantRing{height:100%;max-height:88px;aspect-ratio:1;border-radius:50%;background:var(--cream);display:block;overflow:hidden}
 .plantRing svg{display:block;width:100%;height:100%;max-width:none}
+
+/* "Before you message us" panel: self-serve options first, WhatsApp last */
+.gate{background:var(--cream);border-radius:12px;padding:20px 16px;display:flex;flex-direction:column;gap:12px;text-align:left}
+.gate h3:focus{outline:none}
+.gateOpt{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:14px 16px;text-decoration:none;color:var(--heading);min-height:56px;transition:border-color .15s}
+.gateOpt:hover{border-color:var(--brown-mid)}
+.gateOpt>span:first-child{display:flex;flex-direction:column;gap:2px}
+.gateOpt b{font-weight:600;font-size:15px;line-height:1.4}
+.gateOpt>span:first-child>span{font-size:13px;line-height:1.45;color:var(--muted)}
+.gateOpt>span:last-child{font-size:18px;color:var(--dark)}
+.gateWa{display:flex;flex-direction:column;gap:8px;border-top:1px solid #e3d6bd;padding-top:14px;margin-top:4px}
+.gateWa .secondary{background:var(--card)}
