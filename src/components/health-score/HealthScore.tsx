@@ -13,6 +13,9 @@ import s from "./HealthScore.module.css";
 import { I18N, BAND_META, bandIndex, plantSvg, type Strings } from "./content";
 
 type Step = "intro" | "question" | "details" | "result";
+// Program enquiries on WhatsApp (same number as the Enroll page). Change here at client handover if needed.
+const WA_NUMBER = "917016100775";
+
 type User = { name: string; whatsapp: string; email: string };
 type SendState = "sending" | "sent" | "saved" | "error";
 
@@ -367,9 +370,21 @@ function Result({ t, answers, user, send, onRetake }: { t: Strings; answers: num
           )}
           <span>{send === "sent" ? t.sent(user.email) : send === "saved" ? t.saved : send === "error" ? t.sendErr : t.sending}</span>
         </p>
-        {/* TODO (client): booking link and WhatsApp number */}
+        {/* TODO (client): booking link */}
         <a className={s.btn} href="/enroll" style={{ textDecoration: "none", display: "block" }}>{t.book}</a>
-        <button className={cx(s.btn, s.secondary)} type="button">{t.wa}</button>
+        {/* Real link (not a button): wa.me opens the WhatsApp app on iPhone and Android, or WhatsApp Web on desktop.
+            Same number as the Enroll page's full-program WhatsApp link. */}
+        <a
+          className={cx(s.btn, s.secondary)}
+          href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+            `Hi, I just took the My Health Score assessment (my score: ${total}/100). I'd like to know more about the Divines Wellness Program.`,
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ textDecoration: "none", display: "block", textAlign: "center" }}
+        >
+          {t.wa}
+        </a>
         <button className={s.textLink} type="button" onClick={onRetake}>{t.retake}</button>
         <p className={s.labelS}>{t.disclaimer}</p>
       </div>
