@@ -8,6 +8,7 @@
 // adds a Google Sheet row and emails the result (see submitScore).
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useLang } from "@/i18n/LanguageProvider";
 import s from "./HealthScore.module.css";
 import { I18N, BAND_META, bandIndex, plantSvg, type Strings } from "./content";
@@ -392,9 +393,9 @@ function Result({ t, answers, user, send, onRetake }: { t: Strings; answers: num
             <a className={s.gateOpt} href={CONSULT_URL}>
               <span><b>{t.gate1T}</b><span>{t.gate1S}</span></span><span aria-hidden="true">→</span>
             </a>
-            <a className={s.gateOpt} href="/#program-details">
+            <Link className={s.gateOpt} href="/#program-details">
               <span><b>{t.gate2T}</b><span>{t.gate2S}</span></span><span aria-hidden="true">→</span>
-            </a>
+            </Link>
             <div className={s.gateWa}>
               <p className={s.body}>{t.gateWaL}</p>
               {/* wa.me opens the WhatsApp app on iPhone and Android, or WhatsApp Web on desktop. */}
