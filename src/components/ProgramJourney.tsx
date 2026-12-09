@@ -172,7 +172,7 @@ export default function ProgramJourney() {
   const sp = selectedPillar ? L(pillars.find((p) => p.num === selectedPillar.num) ?? selectedPillar) : null;
 
   return (
-    <section id="program-details" className="flex w-full scroll-mt-[120px] flex-col items-center gap-7 bg-[#fffcf7] px-5 py-11">
+    <section className="flex w-full flex-col items-center gap-7 bg-[#fffcf7] px-5 py-11">
       <div className="flex w-full flex-col items-center gap-2.5">
         <div className="bg-[#f0e8d6] px-3.5 py-1.5 rounded-[20px]">
           <p className="text-xs font-medium text-[#4a3d2e] uppercase tracking-[0.5px]">

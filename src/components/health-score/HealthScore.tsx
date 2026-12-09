@@ -15,8 +15,6 @@ import { I18N, BAND_META, bandIndex, plantSvg, type Strings } from "./content";
 type Step = "intro" | "question" | "details" | "result";
 // Program enquiries on WhatsApp (same number as the Enroll page). Change here at client handover if needed.
 const WA_NUMBER = "917016100775";
-// Enroll page with the 1:1 Consultation already selected.
-const CONSULT_URL = "/enroll#program=consult";
 
 type User = { name: string; whatsapp: string; email: string };
 type SendState = "sending" | "sent" | "saved" | "error";
@@ -305,9 +303,6 @@ function Result({ t, answers, user, send, onRetake }: { t: Strings; answers: num
     answers.map((v, k) => [v, k] as const).sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 3).filter(([v]) => v < 10).map(([, k]) => k),
   );
   const [shown, setShown] = useState(0);
-  const [gateOpen, setGateOpen] = useState(false);
-  const gateHead = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (gateOpen) gateHead.current?.focus(); }, [gateOpen]);
   const [bars, setBars] = useState(false);
 
   useEffect(() => {
@@ -375,42 +370,21 @@ function Result({ t, answers, user, send, onRetake }: { t: Strings; answers: num
           )}
           <span>{send === "sent" ? t.sent(user.email) : send === "saved" ? t.saved : send === "error" ? t.sendErr : t.sending}</span>
         </p>
-        <a className={s.btn} href={CONSULT_URL} style={{ textDecoration: "none", display: "block" }}>{t.book}</a>
-        {/* WhatsApp is offered after the two self-serve steps: tapping the button first opens a short
-            "Before you message us" panel (book a 1:1 call / see program details), with WhatsApp below them. */}
-        <button
-          className={cx(s.btn, s.secondary)} type="button"
-          aria-expanded={gateOpen} aria-controls="hs-wa-gate"
-          onClick={() => setGateOpen((o) => !o)}
+        {/* TODO (client): booking link */}
+        <a className={s.btn} href="/enroll" style={{ textDecoration: "none", display: "block" }}>{t.book}</a>
+        {/* Real link (not a button): wa.me opens the WhatsApp app on iPhone and Android, or WhatsApp Web on desktop.
+            Same number as the Enroll page's full-program WhatsApp link. */}
+        <a
+          className={cx(s.btn, s.secondary)}
+          href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+            `Hi, I just took the My Health Score assessment (my score: ${total}/100). I'd like to know more about the Divines Wellness Program.`,
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{ textDecoration: "none", display: "block", textAlign: "center" }}
         >
           {t.wa}
-        </button>
-        {gateOpen && (
-          <div className={s.gate} id="hs-wa-gate">
-            <h3 className={s.h3} tabIndex={-1} ref={gateHead}>{t.gateH}</h3>
-            <p className={s.body}>{t.gateP}</p>
-            <a className={s.gateOpt} href={CONSULT_URL}>
-              <span><b>{t.gate1T}</b><span>{t.gate1S}</span></span><span aria-hidden="true">→</span>
-            </a>
-            <a className={s.gateOpt} href="/#program-details">
-              <span><b>{t.gate2T}</b><span>{t.gate2S}</span></span><span aria-hidden="true">→</span>
-            </a>
-            <div className={s.gateWa}>
-              <p className={s.body}>{t.gateWaL}</p>
-              {/* wa.me opens the WhatsApp app on iPhone and Android, or WhatsApp Web on desktop. */}
-              <a
-                className={cx(s.btn, s.secondary)}
-                href={`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
-                  `Hi, I just took the My Health Score assessment (my score: ${total}/100). I'd like to know more about the Divines Wellness Program.`,
-                )}`}
-                target="_blank" rel="noopener noreferrer"
-                style={{ textDecoration: "none", display: "block", textAlign: "center" }}
-              >
-                {t.gateWa}
-              </a>
-            </div>
-          </div>
-        )}
+        </a>
         <button className={s.textLink} type="button" onClick={onRetake}>{t.retake}</button>
         <p className={s.labelS}>{t.disclaimer}</p>
       </div>

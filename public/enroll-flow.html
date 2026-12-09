@@ -1255,12 +1255,6 @@ function confirmReject(){ if (rejectArmed) return true; rejectArmed = true; $("#
   }
   if (loadSession()){ resume(false); return; }
   go("s-program");
-  // Deep link: /enroll#program=consult|workshop|program opens with that program already selected.
-  if ((m = /^#program=(workshop|consult|program)$/.exec(h))){
-    history.replaceState(null, "", location.pathname);
-    var pick = document.querySelector('input[name=prog][value="' + m[1] + '"]');
-    if (pick){ pick.checked = true; S.prog = m[1]; $("#toSteps").disabled = false; }
-  }
 })();
 window.addEventListener("hashchange", function(){ if (/^#(approve|resume)=/.test(location.hash)) location.reload(); });
 })();
