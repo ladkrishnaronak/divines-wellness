@@ -107,13 +107,13 @@ function TwoDays() {
         ))}
       </div>
 
-      <div className="flex flex-col gap-2.5 rounded-[20px] border border-[#ebe3cf] bg-white p-4 text-base font-semibold leading-6 tracking-normal text-[#1a140f]">
+      <div className="flex flex-col gap-2.5 rounded-[20px] bg-[#262016] p-4 text-base font-semibold leading-6 tracking-normal text-white">
         <p className="flex items-center gap-2.5">
-          <Clock size={22} strokeWidth={2} className="shrink-0 text-[#8b4e0a]" aria-hidden="true" />
+          <Clock size={22} strokeWidth={2} className="shrink-0 text-[#f5c442]" aria-hidden="true" />
           {t(c.bothDays)}
         </p>
         <p className="flex items-center gap-2.5">
-          <Monitor size={22} strokeWidth={2} className="shrink-0 text-[#8b4e0a]" aria-hidden="true" />
+          <Monitor size={22} strokeWidth={2} className="shrink-0 text-[#f5c442]" aria-hidden="true" />
           {t(c.liveOnline)}
         </p>
       </div>
