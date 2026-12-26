@@ -679,20 +679,40 @@ function loadOCR(cb){
   sc.onerror = function(){ fin(false); }; document.head.appendChild(sc);
 }
 function readText(url){ return new Promise(function(res){ loadOCR(function(){ if (!ocr.w) return res(null); var d = false, t = setTimeout(function(){ if (!d){ d = true; res(null); } }, 20000); ocr.w.recognize(url).then(function(r){ if (!d){ d = true; clearTimeout(t); res(r.data.text || ""); } }, function(){ if (!d){ d = true; clearTimeout(t); res(null); } }); }); }); }
-function parse(text){
-  var nums = (text.match(/[0-9]{1,3}(?:,[0-9]{2,3})+|\b[0-9]{2,6}\b/g) || []).map(function(x){ return +x.replace(/,/g, ""); });
+/* Looks for the fee itself anywhere on the receipt. The first number is often the phone's clock, so it can't be used as the amount. */
+var AMT_WORDS = { 499: /four\s+hundred\s+(?:and\s+)?ninety[\s-]*nine/i, 99: /(?:^|rupees\s+|rs\.?\s+)ninety[\s-]*nine/im };
+function findAmount(text, fee){
+  /* never treat these as money: phone numbers, clock times, bank account lines */
+  var t = text.replace(/\+[ \t]?[0-9][^\n\u20b9]*/g, " ").replace(/\b[0-9]{1,2}:[0-9]{2}\b/g, " ")
+    .split("\n").filter(function(l){ return !/\bbank\b|\ba\/c\b|\baccount\b/i.test(l); }).join("\n");
+  if (new RegExp("(?:^|[^0-9.,:xX*\\u2022])" + fee + "(?:\\.00?)?(?![0-9]|[.,:][0-9])", "m").test(t)) return fee;
+  if (AMT_WORDS[fee] && AMT_WORDS[fee].test(t)) return fee;
+  var m = t.match(/(?:\u20b9|\brs\.?|\binr)\s*([0-9][0-9,]*)(?:\.[0-9]{1,2})?/i);
+  return m ? +m[1].replace(/,/g, "") : null;
+}
+function parse(text, fee){
   var id = (text.match(/\b[0-9]{12}\b/) || [])[0] || null, low = text.toLowerCase();
-  var mo = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"], dm = low.match(/(\d{1,2})\s+([a-z]{3,9})\.?\s+(\d{4})/), ok = false;
+  var mo = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"], dm = low.match(/(\d{1,2})\s+([a-z]{3,9})\.?,?\s+(\d{4})/), us = !dm && low.match(/([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/), ok = false;
+  if (us) dm = [us[0], us[2], us[1], us[3]];
   if (dm){ var mi = mo.indexOf(dm[2].slice(0,3)); if (mi > -1){ var age = (Date.now() - new Date(+dm[3], mi, +dm[1]).getTime())/864e5; ok = age > -1 && age <= 7; } }
-  return { amount: nums.length ? nums[0] : null, payee: /neha\s*solanki|nksolanki27-4@okicici/i.test(text), status: /completed|success|paid to/i.test(text), dateOk: ok, id: id };
+  return { amount: findAmount(text, fee), payee: /neha\s*solanki|nksolanki27-4@okicici/i.test(text), status: /completed|success|paid to/i.test(text), dateOk: ok, id: id };
+}
+/* The default reading mode often skips very large text (the amount in Google Pay), so look again in automatic layout mode when the fee wasn't found. */
+function readReceipt(url, fee){
+  return readText(url).then(function(text){
+    if (text === null || findAmount(text, fee) === fee) return text;
+    return Promise.resolve().then(function(){ return ocr.w.setParameters({ tessedit_pageseg_mode: "3" }); }).then(function(){ return readText(url); }).then(function(t2){
+      return ocr.w.setParameters({ tessedit_pageseg_mode: "6" }).then(function(){ return t2 ? text + "\n" + t2 : text; });
+    }).catch(function(){ return text; });
+  });
 }
 function runChecks(){
   go("s-verify");
   $("#vImg").src = S.image; $("#veil").classList.remove("gone"); $("#veilText").textContent = "Reading your receipt…";
   $("#checks").innerHTML = ""; $("#verifyResult").innerHTML = ""; $("#method").textContent = "";
-  readText(S.image).then(function(text){
+  readReceipt(S.image, PAID[S.prog].amt).then(function(text){
     var got, method;
-    if (text !== null){ got = parse(text); method = "Checked automatically by reading the receipt."; }
+    if (text !== null){ got = parse(text, PAID[S.prog].amt); method = "Checked automatically by reading the receipt."; }
     if (!got){ $("#veilText").textContent = "We couldn't read this receipt automatically…"; setTimeout(function(){ teamCheck(true, "We couldn't read your receipt automatically, so our team will check it."); }, 1200); return; }
     var typed = txnValue(), id = got.id || typed;
     var C = [
