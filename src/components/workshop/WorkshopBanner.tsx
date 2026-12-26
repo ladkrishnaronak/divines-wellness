@@ -15,9 +15,9 @@ export default function WorkshopBanner() {
       className="flex w-full items-center gap-3.5 bg-[#3d3326] px-4 py-3.5 text-white transition-colors hover:bg-[#2a1f19] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#f5c442]"
     >
       <img
-        src="/images/workshop/meditation.jpg"
+        src="/images/workshop/banner.jpg"
         alt=""
-        className="size-[68px] shrink-0 rounded-[14px] object-cover object-[50%_40%]"
+        className="size-[68px] shrink-0 rounded-[14px] object-cover"
       />
       <span className="flex flex-1 flex-col gap-1">
         <strong className="text-lg font-bold leading-6">{t(title)}</strong>

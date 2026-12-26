@@ -20,9 +20,8 @@ import * as c from "./content";
 // Thyroid Management Workshop page. Matches Figma "Thyroid Workshop"
 // (W01 / W02, English and Hindi) in "Divines Wellness Program Landing Page".
 
-// Photo behind the Registration card. Put the file in public/images/workshop/
-// and set its path here; the dark overlay for the white heading is added with it.
-const REGISTRATION_PHOTO: string | null = null;
+// Photo behind the Registration card, with a dark overlay so the white heading stays readable.
+const REGISTRATION_PHOTO = "/images/workshop/registration-leaves.jpg";
 
 // Journal icon exactly as drawn in Figma (icon / journal).
 const Journal = createLucideIcon("journal", [
@@ -129,9 +128,9 @@ export default function WorkshopPage() {
     <div className={`w-full bg-[#fffcf7] text-sm leading-5 text-[#2e261c] ${hi ? "tracking-normal" : "tracking-[0.25px]"}`}>
       {/* Hero */}
       <section className="relative bg-[#262016]">
-        <img src="/images/workshop/hero.jpg" alt={t(c.heroAlt)} className="block h-[430px] w-full object-cover object-[50%_30%]" />
-        <div className="absolute inset-x-0 top-0 h-[430px] bg-[linear-gradient(to_bottom,rgba(38,32,22,0)_30%,rgba(38,32,22,0.84)_58%,#262016_100%)]" />
-        <div className="relative -mt-[196px] flex flex-col gap-2.5 px-6 pb-[76px] text-[#fffdf8]">
+        <img src="/images/workshop/hero-thyroid.jpg" alt={t(c.heroAlt)} className="block h-[560px] w-full object-cover object-bottom sm:h-[680px] sm:object-[50%_80%]" />
+        <div className="absolute inset-x-0 top-0 h-[560px] bg-[linear-gradient(to_bottom,rgba(38,32,22,0)_80%,#262016_97%)] sm:h-[680px]" />
+        <div className="relative -mt-4 flex flex-col gap-2.5 px-6 pb-[76px] text-[#fffdf8]">
           <p className="text-xs font-semibold leading-4 text-[#e6c594]">{t(c.program)}</p>
           <h1 className={`text-[32px] font-extrabold ${hi ? "leading-[1.35]" : "leading-[1.2] tracking-[-0.5px]"}`}>{t(c.title)}</h1>
           <p className="text-base font-medium leading-6">{t(c.tagline)}</p>
@@ -244,12 +243,8 @@ export default function WorkshopPage() {
 
       {/* Registration */}
       <section id="register" className="relative overflow-hidden bg-[#4a3d2e] px-5 py-10">
-        {REGISTRATION_PHOTO && (
-          <>
-            <img src={REGISTRATION_PHOTO} alt="" className="absolute inset-0 size-full object-cover" />
-            <div className="absolute inset-0 bg-[#262016]/45" />
-          </>
-        )}
+        <img src={REGISTRATION_PHOTO} alt="" className="absolute inset-0 size-full object-cover object-left" />
+        <div className="absolute inset-0 bg-[#262016]/45" />
         <div className="relative flex flex-col gap-4">
           <Heading className="text-white [text-shadow:0_1px_6px_rgba(26,20,15,0.65)]">{t(c.registerTitle)}</Heading>
           <div className="flex flex-col gap-3 rounded-[20px] bg-[#fffcf7] p-4">

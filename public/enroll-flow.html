@@ -314,6 +314,14 @@ input[type=number]{-moz-appearance:textfield}
             <span class="sc-r"><span class="req" id="badge-pay">Required</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></span>
           </button>
           <div class="sc-body" id="body-pay" hidden>
+            <!-- name and WhatsApp number, asked before the payment options show -->
+            <div id="contactForm" style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+              <label class="fld"><span>Full name <i>*</i></span><input id="cName" autocomplete="name" placeholder="Your full name"></label>
+              <label class="fld"><span>WhatsApp number <i>*</i></span><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"><small>Include the country code if you are outside India.</small></label>
+              <p class="formerr" id="contactErr" role="alert" hidden></p>
+              <button class="btn" id="toPay" type="button">Continue to payment</button>
+            </div>
+            <div id="payOptions" hidden style="flex-direction:column;gap:12px">
             <!-- 1:1 consultation payment -->
             <div id="pay-consult">
               <div class="amountline"><span id="payName">1:1 Consultation (30 min)</span><b id="payAmt">₹99</b></div>
@@ -344,6 +352,7 @@ input[type=number]{-moz-appearance:textfield}
             <label class="agree"><input type="checkbox" id="agree"><span>I understand that fees are non-refundable, non-transferable and non-extendable.</span></label>
             <button class="btn" id="paid" type="button" disabled>I've completed payment</button>
             <div class="trust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>You pay inside your own banking app. We never ask for your UPI PIN, OTP or card details.</span></div>
+            </div>
           </div>
         </div>
 
@@ -497,7 +506,7 @@ function setPayFor(){
   $("#waBank").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi, I'd like to pay ₹" + P.amt + " for the " + P.name + " by net banking. Please share the bank details.");
 }
 var S = { prog: null, method: "UPI QR", done: { pay: false, confirm: false }, regDone: false, assessDone: false, profile: null, returning: false,
-          image: null, txn: "", help: false, session: null, busy: false };
+          image: null, txn: "", help: false, contact: null, session: null, busy: false };
 
 /* ---------- server + saved session ---------- */
 function api(body){
@@ -546,6 +555,7 @@ function setupSteps(){
   $("#agree").checked = false; $("#paid").disabled = true;
   resetUpload();
   if (consult) makeQR();
+  showPayOptions(!!S.contact);
   renderSteps(); openStep("pay");
 }
 function makeQR(){
@@ -599,6 +609,22 @@ function setCard(step, done, isUnlocked, sub){
     if (sub) $("#sub-" + step).textContent = sub;
   }
 }
+
+/* contact details, before payment */
+function readContact(nameEl, phoneEl, err){
+  var name = nameEl.value.trim(), phone = phoneEl.value.replace(/[^\d+]/g, "");
+  if (phone && phone[0] !== "+" && phone.replace(/\D/g, "").length === 10) phone = "+91" + phone;
+  if (name.replace(/[^\p{L}]/gu, "").length < 2){ err.textContent = "Enter your full name."; err.hidden = false; nameEl.focus(); return null; }
+  if (!/^\+?\d{6,16}$/.test(phone)){ err.textContent = "Enter your WhatsApp number with numbers only, for example +91 98765 43210."; err.hidden = false; phoneEl.focus(); return null; }
+  err.hidden = true;
+  return { name: name, phone: phone };
+}
+function showPayOptions(on){ $("#contactForm").style.display = on ? "none" : "flex"; $("#payOptions").hidden = !on; $("#payOptions").style.display = on ? "flex" : "none"; }
+$("#toPay").addEventListener("click", function(){
+  var c = readContact($("#cName"), $("#cPhone"), $("#contactErr")); if (!c) return;
+  S.contact = c; showPayOptions(true);
+  $("#card-pay").scrollIntoView({ block: "start" });
+});
 
 /* payment */
 $$(".tab").forEach(function(t){ t.addEventListener("click", function(){
@@ -685,7 +711,7 @@ function runChecks(){
       var bad = C.filter(function(c){ return !c.ok; });
       if (!bad.length){
         var last = C[C.length - 1]; S.txn = id;
-        api({ action: "start", program: S.prog, payment_method: "upi_qr", txn_id: id, receipt: S.image,
+        api({ action: "start", program: S.prog, payment_method: "upi_qr", txn_id: id, receipt: S.image, contact: S.contact || undefined,
               auto_check: { amount: true, payee: true, status: true, date: true, txnMatch: true, txnNew: true } }).then(function(res){
           if (res.ok && res.data.status === "auto_checked"){
             last.li.classList.add("pass"); last.li.querySelector(".m").textContent = "✓";
@@ -715,19 +741,16 @@ function teamCheck(help, why){
   $("#teamText").textContent = (why ? why + " " : "") + (S.prog === "program"
     ? "Leave your name and WhatsApp number. Our team will match your transfer with the bank statement and send you a link to unlock your forms, usually within 48 hours."
     : "Leave your name and WhatsApp number. Our team will check your payment and send you a link to unlock your forms, usually within 48 hours.");
+  if (S.contact){ $("#tName").value = S.contact.name; $("#tPhone").value = S.contact.phone; }
   $("#teamErr").hidden = true; go("s-team");
 }
 $("#teamSend").addEventListener("click", function(){
   if (S.busy) return;
-  var name = $("#tName").value.trim(), phone = $("#tPhone").value.replace(/[^\d+]/g, "");
-  if (phone && phone[0] !== "+" && phone.replace(/\D/g, "").length === 10) phone = "+91" + phone;
-  var err = $("#teamErr");
-  if (name.replace(/[^\p{L}]/gu, "").length < 2){ err.textContent = "Enter your full name."; err.hidden = false; $("#tName").focus(); return; }
-  if (!/^\+?\d{6,16}$/.test(phone)){ err.textContent = "Enter your WhatsApp number with numbers only, for example +91 98765 43210."; err.hidden = false; $("#tPhone").focus(); return; }
+  var err = $("#teamErr"), c = readContact($("#tName"), $("#tPhone"), err); if (!c) return;
   if (!S.image){ err.textContent = "Your payment screenshot is missing. Go back and upload it."; err.hidden = false; return; }
   S.busy = true; var b = $("#teamSend"); b.disabled = true; b.textContent = "Sending…"; err.hidden = true;
   api({ action: "start", program: S.prog, payment_method: S.prog === "program" ? "whatsapp" : (S.method === "net banking" ? "net_banking" : "upi_qr"),
-        txn_id: txnValue() || undefined, receipt: S.image, help: S.help, contact: { name: name, phone: phone } }).then(function(res){
+        txn_id: txnValue() || undefined, receipt: S.image, help: S.help, contact: c }).then(function(res){
     S.busy = false; b.disabled = false; b.textContent = "Send to our team";
     if (res.ok){
       S.session = { id: res.data.id, token: res.data.token, prog: S.prog, method: S.method, regDone: false, assessDone: false }; saveSession();
@@ -824,6 +847,10 @@ function openForm(which, at, editing){
   var p = S.profile || {};
   W.vals = which === "reg" ? Object.assign({}, p) : Object.assign({}, p.assess || {});
   delete W.vals.assess;
+  if (which === "reg" && S.contact){
+    if (!W.vals.name) W.vals.name = S.contact.name;
+    if (!W.vals.mobileNum && /^\+91\d{10}$/.test(S.contact.phone)) W.vals.mobileNum = S.contact.phone.slice(3);
+  }
   W.snap = JSON.parse(JSON.stringify(W.vals));
   renderWizard(); go("s-form");
 }

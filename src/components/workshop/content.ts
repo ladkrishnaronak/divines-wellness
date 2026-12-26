@@ -45,7 +45,7 @@ export const days: Day[] = [
     ],
   },
 ];
-export const heroAlt: Text = { en: "A man meditating in a flower meadow in early morning light", hi: "सुबह की हल्की रोशनी में फूलों के मैदान में ध्यान करता एक व्यक्ति" };
+export const heroAlt: Text = { en: "A woman sitting cross-legged with her hands at her neck, where the thyroid gland is highlighted", hi: "पालथी मारकर बैठी एक महिला, हाथ गर्दन पर, जहाँ थायरॉइड ग्रंथि उभारकर दिखाई गई है" };
 export const whyTitle: Text = { en: "Why Should You Join?", hi: "आपको क्यों जुड़ना चाहिए?" };
 export const reasons: { icon: string; text: Text }[] = [
   { icon: "thyroid", text: { en: "Understand thyroid basics & medical reports", hi: "थायरॉइड की बुनियादी बातें और मेडिकल रिपोर्ट समझें" } },
