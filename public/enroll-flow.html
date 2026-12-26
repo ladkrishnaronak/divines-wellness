@@ -682,8 +682,10 @@ function readText(url){ return new Promise(function(res){ loadOCR(function(){ if
 /* Looks for the fee itself anywhere on the receipt. The first number is often the phone's clock, so it can't be used as the amount. */
 var AMT_WORDS = { 499: /four\s+hundred\s+(?:and\s+)?ninety[\s-]*nine/i, 99: /(?:^|rupees\s+|rs\.?\s+)ninety[\s-]*nine/im };
 function findAmount(text, fee){
-  /* never treat these as money: phone numbers, clock times, bank account lines */
+  /* never treat these as money: phone numbers from any country (with or without +, spaced, or partly hidden), clock times, bank account lines */
   var t = text.replace(/\+[ \t]?[0-9][^\n\u20b9]*/g, " ").replace(/\b[0-9]{1,2}:[0-9]{2}\b/g, " ")
+    .replace(/[0-9(][0-9 \t().\-\u2010-\u2015]*[0-9]/g, function(n){ return n.replace(/[^0-9]/g, "").length >= 7 ? " " : n; })
+    .replace(/[0-9 \t()]*[.*xX\u2022\u00b7]{2,}[ \t.*xX\u2022\u00b7\-]*[0-9]+/g, " ")
     .split("\n").filter(function(l){ return !/\bbank\b|\ba\/c\b|\baccount\b/i.test(l); }).join("\n");
   if (new RegExp("(?:^|[^0-9.,:xX*\\u2022])" + fee + "(?:\\.00?)?(?![0-9]|[.,:][0-9])", "m").test(t)) return fee;
   if (AMT_WORDS[fee] && AMT_WORDS[fee].test(t)) return fee;
