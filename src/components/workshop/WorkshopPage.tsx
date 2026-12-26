@@ -128,8 +128,8 @@ export default function WorkshopPage() {
     <div className={`w-full bg-[#fffcf7] text-sm leading-5 text-[#2e261c] ${hi ? "tracking-normal" : "tracking-[0.25px]"}`}>
       {/* Hero */}
       <section className="relative bg-[#262016]">
-        <img src="/images/workshop/hero-thyroid.jpg" alt={t(c.heroAlt)} className="block h-[560px] w-full object-cover object-bottom sm:h-[680px] sm:object-[50%_80%]" />
-        <div className="absolute inset-x-0 top-0 h-[560px] bg-[linear-gradient(to_bottom,rgba(38,32,22,0)_80%,#262016_97%)] sm:h-[680px]" />
+        <img src="/images/workshop/hero-woman.jpg" alt={t(c.heroAlt)} className="block h-[clamp(560px,120vw,720px)] w-full object-cover object-top" />
+        <div className="absolute inset-x-0 top-0 h-[clamp(560px,120vw,720px)] bg-[linear-gradient(to_bottom,rgba(38,32,22,0)_80%,#262016_97%)]" />
         <div className="relative -mt-4 flex flex-col gap-2.5 px-6 pb-[76px] text-[#fffdf8]">
           <p className="text-xs font-semibold leading-4 text-[#e6c594]">{t(c.program)}</p>
           <h1 className={`text-[32px] font-extrabold ${hi ? "leading-[1.35]" : "leading-[1.2] tracking-[-0.5px]"}`}>{t(c.title)}</h1>
