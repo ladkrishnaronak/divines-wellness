@@ -146,7 +146,7 @@ export default function Founders() {
                   onClick={() => setExpandedId(isOpen ? null : idx)}
                   aria-expanded={isOpen}
                   aria-controls={`founder-bio-${idx}`}
-                  className="mt-1 inline-flex w-fit items-center gap-1 text-left text-sm font-semibold leading-5 tracking-[0.1px] text-[#7a6642] hover:underline"
+                  className="-mb-2.5 -mt-1.5 inline-flex min-h-11 w-fit items-center gap-1 text-left text-sm font-semibold leading-5 tracking-[0.1px] text-[#7a6642] hover:underline"
                 >
                   {isOpen ? t({ en: "Show less", hi: "कम दिखाएँ" }) : t({ en: "Read more", hi: "और पढ़ें" })}
                   {/* Chevron = expand/collapse in place (an arrow would suggest scrolling) */}

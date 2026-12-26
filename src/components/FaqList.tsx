@@ -140,7 +140,7 @@ export default function FaqList() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t({ en: "Search FAQs...", hi: "सवाल खोजें..." })}
             aria-label={t({ en: "Search frequently asked questions", hi: "अक्सर पूछे जाने वाले सवाल खोजें" })}
-            className="w-full bg-transparent text-sm font-semibold leading-5 tracking-[0.1px] text-[#2e261c] outline-none placeholder:text-[#594d3d]"
+            className="w-full bg-transparent text-base font-semibold leading-5 tracking-[0.1px] text-[#2e261c] outline-none placeholder:text-[#594d3d]"
           />
         </div>
       </div>

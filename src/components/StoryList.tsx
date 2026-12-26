@@ -183,7 +183,7 @@ export default function StoryList() {
       </div>
 
       {/* Pagination dots: active dot is larger and gold, updates as you scroll */}
-      <div className="flex h-2 items-center gap-2" role="tablist" aria-label={t({ en: "Choose a story", hi: "कहानी चुनें" })}>
+      <div className="-my-[18px] flex h-11 items-center" role="tablist" aria-label={t({ en: "Choose a story", hi: "कहानी चुनें" })}>
         {stories.map((story, idx) => (
           <button
             key={story.author}
@@ -192,10 +192,15 @@ export default function StoryList() {
             aria-selected={idx === active}
             aria-label={t({ en: `Show story ${idx + 1} of ${stories.length}`, hi: `कहानी ${idx + 1} / ${stories.length} दिखाएँ` })}
             onClick={() => goTo(idx)}
-            className={`rounded-full transition-all duration-300 ${
- idx === active ? "size-2 bg-[#b89959]" : "size-[5px] bg-[#d9ccb2] hover:bg-[#c4ad83]"
- }`}
-          />
+            className="group grid h-11 w-8 place-items-center"
+          >
+            {/* the dot stays small; the button around it is big enough for a finger */}
+            <span
+              className={`rounded-full transition-all duration-300 ${
+                idx === active ? "size-2 bg-[#b89959]" : "size-[5px] bg-[#d9ccb2] group-hover:bg-[#c4ad83]"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </div>

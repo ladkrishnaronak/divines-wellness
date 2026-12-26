@@ -138,16 +138,20 @@ h1{margin:0;font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.2px;
 .fld>span{font-size:12px;font-weight:500;line-height:16px;letter-spacing:.5px;color:var(--text)}
 .fld>span i{color:var(--bad);font-style:normal}
 .fld small{font-size:11px;line-height:16px;letter-spacing:.5px;color:var(--muted)}
-.fld input,.fld textarea{border:1.5px solid var(--field-border);background:var(--field);border-radius:12px;padding:12px 14px;font-size:15px;min-height:48px;width:100%}
+.fld input,.fld textarea{border:1.5px solid var(--field-border);background:var(--field);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px;width:100%;min-width:0}
+/* 16px text stops iPhone Safari zooming in when a field is tapped; iPhone date fields otherwise overflow their column */
+.row2>*{min-width:0}
+.fld input[type=date]{-webkit-appearance:none;appearance:none}
+.fld input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
 .fld textarea{min-height:90px;resize:vertical}
-.fld select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--field-border);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6542' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;border-radius:12px;padding:12px 40px 12px 14px;font-size:15px;min-height:48px;width:100%;cursor:pointer}
+.fld select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--field-border);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6542' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;min-height:48px;width:100%;cursor:pointer}
 .fld select:focus{outline:3px solid var(--gold2);outline-offset:1px;border-color:#7a6542}
 .fld.bad select{border-color:var(--bad)}
 .phone{display:grid;grid-template-columns:132px 1fr;gap:8px}
-.phone select{padding-right:30px;background-position:right 10px center;font-size:14px}
+.phone select{padding-right:30px;background-position:right 10px center;font-size:16px}
 .customcode{display:flex;align-items:center;gap:6px;max-width:160px}
 .customcode span{font-weight:600;font-size:16px;color:var(--text)}
-.customcode input{min-height:44px;border:1.5px solid var(--field-border);background:var(--field);border-radius:12px;padding:10px 12px;font-size:15px;width:100%}
+.customcode input{min-height:44px;border:1.5px solid var(--field-border);background:var(--field);border-radius:12px;padding:10px 12px;font-size:16px;width:100%}
 .customcode input:focus{outline:3px solid var(--gold2);outline-offset:1px}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
@@ -221,6 +225,10 @@ input[type=number]{-moz-appearance:textfield}
 .checks li.fail{color:var(--bad)}.checks li.fail .m{background:var(--bad);color:#fff}
 .result{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 14px;font-size:13.5px}
 .result b{display:block;font-size:15px}
+/* payment not confirmed: small receipt, so the message and both buttons fit on the screen */
+#s-verify.failed .sheet{padding-top:18px;padding-bottom:20px;gap:12px}
+#s-verify.failed .vbox img{max-height:84px}
+#s-verify.failed .checks li{padding:3px 0}
 .method{font-size:11px;color:var(--muted);text-align:center;margin:0}
 /* team */
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chips span{font-size:11.5px;background:var(--okbg);color:var(--ok);padding:4px 10px;border-radius:999px;font-weight:500}
@@ -368,7 +376,7 @@ input[type=number]{-moz-appearance:textfield}
               <b>Tap to upload your payment screenshot</b><small style="color:var(--muted);font-size:11.5px">JPG or PNG, up to 5 MB</small></div>
             <div class="preview" id="preview"><img id="previewImg" alt="Your payment screenshot"><button class="swap" id="swap" type="button">Change</button></div>
             <label class="fld"><span>Transaction ID</span><input id="txn" autocomplete="off" placeholder="e.g. 626712345678"><small>The 12-digit UPI transaction ID, or the bank reference (UTR) for net banking.</small></label>
-            <p class="formerr" id="confirmErr" hidden></p>
+            <p class="formerr" id="confirmErr" role="alert" hidden></p>
             <button class="btn" id="verify" type="button" disabled>Verify payment</button>
             <button class="link" type="button" id="needHelp">Having trouble? Ask our team to check</button>
           </div>
@@ -409,7 +417,7 @@ input[type=number]{-moz-appearance:textfield}
       <p class="lede" style="margin:0" id="teamText">Leave your name and WhatsApp number. Our team will match your payment with the bank statement and send you a link to unlock your forms, usually within 48 hours.</p>
       <label class="fld"><span>Full name <i>*</i></span><input id="tName" autocomplete="name" placeholder="Your full name"></label>
       <label class="fld"><span>WhatsApp number <i>*</i></span><input id="tPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"><small>Include the country code if you are outside India.</small></label>
-      <p class="formerr" id="teamErr" hidden></p>
+      <p class="formerr" id="teamErr" role="alert" hidden></p>
       <button class="btn" id="teamSend" type="button">Send to our team</button>
       <div class="private"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Your screenshot is stored privately and only seen by our team.</span></div>
     </div>
@@ -493,7 +501,7 @@ var FALLBACK_QR = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoAQAAAAB
 var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
 function fmt(n){ return Number(n).toLocaleString("en-IN"); }
-function toast(m){ var t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove("on"); }, 1900); }
+function toast(m){ var t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove("on"); }, 3200); }
 
 var API = "https://bzcjglymgkaqqyomxdah.supabase.co/functions/v1/enroll";
 var KEY = "dwh-enroll-v1";
@@ -519,18 +527,46 @@ function saveSession(){ try { if (S.session) localStorage.setItem(KEY, JSON.stri
 function loadSession(){ try { var v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.id && v.token ? v : null; } catch(e){ return null; } }
 function clearSession(){ S.session = null; try { localStorage.removeItem(KEY); } catch(e){} }
 
+/* ---------- draft: keeps answers in this tab if the phone reloads the page (for example after opening the payment app) ---------- */
+var DKEY = "dwh-enroll-draft";
+function saveDraft(){
+  if (S.cur === "s-done" || S.cur === "s-review" || !S.prog) return;
+  try { sessionStorage.setItem(DKEY, JSON.stringify({ sid: S.session ? S.session.id : null, prog: S.prog, method: S.method, contact: S.contact, paid: S.done.pay, profile: S.profile,
+    at: S.cur === "s-form" && !W.editing ? { form: W.form, i: W.i } : null })); } catch(e){}
+}
+function loadDraft(){ try { return JSON.parse(sessionStorage.getItem(DKEY) || "null"); } catch(e){ return null; } }
+function clearDraft(){ try { sessionStorage.removeItem(DKEY); } catch(e){} }
+function keepDraft(){ if (S.cur === "s-form" && !W.editing){ collect(false); saveProgress(); } saveDraft(); }
+window.addEventListener("pagehide", keepDraft);
+document.addEventListener("visibilitychange", function(){ if (document.visibilityState === "hidden") keepDraft(); });
+
 /* ---------- navigation ---------- */
 var BACKABLE = { "s-steps": "s-program", "s-team": "s-steps", "s-form": "s-steps", "s-check": "s-steps" };
 var NOBACK_WHEN_LOCKED = true;
 function go(id){
   $$(".screen").forEach(function(s){ s.classList.toggle("on", s.id === id); });
-  $("#backrow").hidden = !BACKABLE[id]; closeMenu();
+  $("#backrow").hidden = !backTo(id); closeMenu();
   window.scrollTo(0, 0);
   var h = document.querySelector("#" + id + " h1, #" + id + " h2, #" + id + " .eyebrow");
   if (h){ h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
-  S.cur = id;
+  S.cur = id; guard();
 }
-$("#back").addEventListener("click", function(){ var to = BACKABLE[S.cur]; if (to) go(to); });
+/* once the payment is confirmed, Back must not lead to paying again */
+function backTo(id){ return id === "s-steps" && S.done.confirm ? null : BACKABLE[id]; }
+function stepBack(){
+  if (S.cur === "s-form"){ $("#wizBack").click(); return; }
+  if (S.cur === "s-verify"){ if ($("#retry")) $("#retry").click(); return; }
+  var to = backTo(S.cur); if (to) go(to);
+}
+$("#back").addEventListener("click", stepBack);
+/* the phone's own Back button (or swipe) goes back one step inside the form instead of leaving the page and losing the answers */
+function guarded(){ return S.cur === "s-verify" || !!backTo(S.cur); }
+function guard(){ try { if (guarded() && !(history.state && history.state.step)) history.pushState({ step: 1 }, ""); } catch(e){} }
+window.addEventListener("popstate", function(e){
+  if ((e.state && e.state.step) || /^#(approve|resume)=/.test(location.hash)) return;
+  if (!$("#menu").hidden){ closeMenu(); guard(); return; }
+  if (guarded()){ stepBack(); guard(); } else if (S.cur !== "s-program") history.back();
+});
 function closeMenu(){ $("#menu").hidden = true; $("#scrim").hidden = true; $("#burger").setAttribute("aria-expanded", "false"); $("#burger").setAttribute("aria-label", "Open menu"); }
 function openMenu(){ var r = document.querySelector(".brand").getBoundingClientRect(); $("#menu").style.top = (r.bottom + 15) + "px"; $("#scrim").style.top = r.bottom + "px"; $("#menu").hidden = false; $("#scrim").hidden = false; $("#burger").setAttribute("aria-expanded", "true"); $("#burger").setAttribute("aria-label", "Close menu"); $("#menu a").focus(); }
 $("#burger").addEventListener("click", function(){ if ($("#menu").hidden) openMenu(); else closeMenu(); });
@@ -543,7 +579,14 @@ $$("[data-copy]").forEach(function(b){ b.addEventListener("click", function(){ v
 
 /* ---------- 1 · program select ---------- */
 $$("input[name=prog]").forEach(function(r){ r.addEventListener("change", function(){ S.prog = r.value; $("#toSteps").disabled = false; }); });
-$("#toSteps").addEventListener("click", function(){ setupSteps(); go("s-steps"); });
+$("#toSteps").addEventListener("click", function(){
+  /* already paid for this program on this phone: carry on instead of asking for payment again */
+  if (S.session && S.session.prog === S.prog && S.status !== "rejected"){
+    if (S.done.confirm){ go("s-steps"); openStep("reg"); } else resume(true);
+    return;
+  }
+  setupSteps(); go("s-steps");
+});
 $("#waWait").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi, I sent my payment proof on the website. Could you please check it?");
 $("#waProgram").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent('Hi, I want to register in the "Full Programme". Please guide me through the payment process.');
 
@@ -613,16 +656,18 @@ function setCard(step, done, isUnlocked, sub){
 /* contact details, before payment */
 function readContact(nameEl, phoneEl, err){
   var name = nameEl.value.trim(), phone = phoneEl.value.replace(/[^\d+]/g, "");
-  if (phone && phone[0] !== "+" && phone.replace(/\D/g, "").length === 10) phone = "+91" + phone;
+  phone = phone.replace(/(?!^)\+/g, "").replace(/^00/, "+");
+  if (/^0?[6-9]\d{9}$/.test(phone)) phone = "+91" + phone.slice(-10);
+  else if (/^91[6-9]\d{9}$/.test(phone)) phone = "+" + phone;
   if (name.replace(/[^\p{L}]/gu, "").length < 2){ err.textContent = "Enter your full name."; err.hidden = false; nameEl.focus(); return null; }
-  if (!/^\+?\d{6,16}$/.test(phone)){ err.textContent = "Enter your WhatsApp number with numbers only, for example +91 98765 43210."; err.hidden = false; phoneEl.focus(); return null; }
+  if (!/^\+91[6-9]\d{9}$/.test(phone) && !/^\+(?!91)[1-9]\d{6,14}$/.test(phone)){ err.textContent = /^\+91|^\d{0,10}$/.test(phone) ? "Enter a 10-digit WhatsApp number, for example 98765 43210. Outside India, start with your country code, like +971." : "Start with your country code, for example +971 or +1."; err.hidden = false; phoneEl.focus(); return null; }
   err.hidden = true;
   return { name: name, phone: phone };
 }
 function showPayOptions(on){ $("#contactForm").style.display = on ? "none" : "flex"; $("#payOptions").hidden = !on; $("#payOptions").style.display = on ? "flex" : "none"; }
 $("#toPay").addEventListener("click", function(){
   var c = readContact($("#cName"), $("#cPhone"), $("#contactErr")); if (!c) return;
-  S.contact = c; showPayOptions(true);
+  S.contact = c; showPayOptions(true); saveDraft();
   $("#card-pay").scrollIntoView({ block: "start" });
 });
 
@@ -645,15 +690,16 @@ function shrink(dataUrl, cb){
     var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
     cb(c.toDataURL("image/jpeg", 0.85));
   };
-  img.onerror = function(){ toast("That image could not be opened. Try a different screenshot."); };
+  img.onerror = function(){ confirmError("That image could not be opened. Try a different screenshot."); };
   img.src = dataUrl;
 }
 function showImage(u){ $("#previewImg").src = u; $("#preview").classList.add("on"); $("#drop").hidden = true; $("#verify").disabled = false; S.image = u; }
 $("#swap").addEventListener("click", function(){ var t = $("#txn").value; resetUpload(); $("#txn").value = t; });
 $("#file").addEventListener("change", function(e){
   var f = e.target.files && e.target.files[0]; if (!f) return;
-  if (!/^image\/(png|jpe?g|webp)$/.test(f.type)){ toast("Choose a JPG or PNG image"); return; }
-  if (f.size > 5*1024*1024){ toast("That image is over 5 MB"); return; }
+  e.target.value = ""; /* so the same photo can be chosen again */
+  if (f.type && !/^image\//.test(f.type)){ confirmError("Choose a JPG or PNG image of your payment."); return; }
+  if (f.size > 5*1024*1024){ confirmError("That image is over 5 MB. Take a screenshot of the payment and upload that instead."); return; }
   var rd = new FileReader(); rd.onload = function(){ shrink(rd.result, function(u){ showImage(u); $("#confirmErr").hidden = true; }); }; rd.readAsDataURL(f);
 });
 function txnValue(){ return $("#txn").value.replace(/\s/g, "").toUpperCase(); }
@@ -709,7 +755,7 @@ function readReceipt(url, fee){
   });
 }
 function runChecks(){
-  go("s-verify");
+  $("#s-verify").classList.remove("failed"); go("s-verify");
   $("#vImg").src = S.image; $("#veil").classList.remove("gone"); $("#veilText").textContent = "Reading your receipt…";
   $("#checks").innerHTML = ""; $("#verifyResult").innerHTML = ""; $("#method").textContent = "";
   readReceipt(S.image, PAID[S.prog].amt).then(function(text){
@@ -737,7 +783,7 @@ function runChecks(){
               auto_check: { amount: true, payee: true, status: true, date: true, txnMatch: true, txnNew: true } }).then(function(res){
           if (res.ok && res.data.status === "auto_checked"){
             last.li.classList.add("pass"); last.li.querySelector(".m").textContent = "✓";
-            S.session = { id: res.data.id, token: res.data.token, prog: S.prog, method: S.method, regDone: false, assessDone: false }; saveSession();
+            S.session = { id: res.data.id, token: res.data.token, prog: S.prog, method: S.method, regDone: false, assessDone: false }; S.status = "auto_checked"; saveSession();
             setTimeout(confirmed, 600);
           } else if (res.code === 409){
             last.li.classList.add("fail"); last.li.querySelector(".m").textContent = "!";
@@ -754,9 +800,12 @@ function runChecks(){
   });
 }
 function showVerifyError(why, id){
-        $("#verifyResult").innerHTML = '<div class="result"><b>We couldn\'t confirm this payment</b>' + esc(why) + '</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn" id="retry" type="button">Upload a different screenshot</button><button class="btn ghost" id="askTeam" type="button">Ask our team to check</button></div>';
+        $("#verifyResult").innerHTML = '<div class="result"><b>We couldn\'t confirm this payment</b>' + esc(why) + '<br>Already paid? Please don\'t pay again. Our team can check it for you.</div><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn" id="retry" type="button">Upload a different screenshot</button><button class="btn ghost" id="askTeam" type="button">Ask our team to check</button></div>';
         $("#retry").onclick = function(){ resetUpload(); go("s-steps"); openStep("confirm"); };
         $("#askTeam").onclick = function(){ teamCheck(true); };
+        $("#s-verify").classList.add("failed");
+        var end = $("#askTeam").parentNode, b = end.getBoundingClientRect().bottom - window.innerHeight + 16;
+        if (b > 0) window.scrollBy(0, b);
 }
 function teamCheck(help, why){
   S.help = !!help;
@@ -775,7 +824,7 @@ $("#teamSend").addEventListener("click", function(){
         txn_id: txnValue() || undefined, receipt: S.image, help: S.help, contact: c }).then(function(res){
     S.busy = false; b.disabled = false; b.textContent = "Send to our team";
     if (res.ok){
-      S.session = { id: res.data.id, token: res.data.token, prog: S.prog, method: S.method, regDone: false, assessDone: false }; saveSession();
+      S.session = { id: res.data.id, token: res.data.token, prog: S.prog, method: S.method, regDone: false, assessDone: false }; S.status = "needs_review"; saveSession();
       showWait("needs_review");
     } else if (res.code === 409){ err.textContent = "This transaction ID was already used for another enrollment. Check the ID, or message us on WhatsApp."; err.hidden = false; }
     else { err.textContent = netMsg(res); err.hidden = false; }
@@ -871,13 +920,18 @@ function openForm(which, at, editing){
   delete W.vals.assess;
   if (which === "reg" && S.contact){
     if (!W.vals.name) W.vals.name = S.contact.name;
-    if (!W.vals.mobileNum && /^\+91\d{10}$/.test(S.contact.phone)) W.vals.mobileNum = S.contact.phone.slice(3);
+    if (!W.vals.mobileNum){
+      var full = S.contact.phone.slice(1), best = null;
+      POPULAR.concat(DIAL.map(function(d){ return d[0]; })).forEach(function(n){ var c = DIAL_BY_NAME[n]; if (full.indexOf(c) === 0 && (!best || c.length > DIAL_BY_NAME[best].length)) best = n; });
+      if (best){ W.vals.mobileSel = best; W.vals.mobileNum = full.slice(DIAL_BY_NAME[best].length); if (!W.vals.country) W.vals.country = best; }
+    }
   }
   W.snap = JSON.parse(JSON.stringify(W.vals));
   renderWizard(); go("s-form");
 }
-$("#openReg").addEventListener("click", function(){ openForm("reg"); });
-$("#openAssess").addEventListener("click", function(){ if (!this.disabled) openForm("assess"); });
+$("#openReg").addEventListener("click", function(){ openForm("reg", draftAt("reg")); });
+function draftAt(form){ var a = S.at; S.at = null; return a && a.form === form ? a.i : 0; }
+$("#openAssess").addEventListener("click", function(){ if (!this.disabled) openForm("assess", draftAt("assess")); });
 $("#finishSaved").addEventListener("click", function(){ finish(); });
 
 function fieldHTML(f){
@@ -1121,6 +1175,7 @@ function collect(showErrors){
     else {
       val = (body.querySelector('[name="' + f.id + '"]') || {}).value || ""; val = String(val).trim();
       if (f.req && !val) msg = f.type === "date" ? "Choose your birth date." : f.type === "select" ? "Choose your age." : "This field is required.";
+      else if (val && f.type === "date" && (new Date(val) > new Date() || +val.slice(0, 4) < 1900)) msg = "Check the birth date: it should be in the past.";
       else if (val && f.type === "email" && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(val)) msg = "Enter a valid email, like name@example.com.";
       else if (val && f.id === "name" && (val.replace(/[^\p{L}]/gu, "").length < 2)) msg = "Enter your full name using letters.";
       else if (val && f.id === "address" && (val.length < 8 || !/\p{L}/u.test(val))) msg = "Add a little more detail: house or flat number, street and area.";
@@ -1196,7 +1251,7 @@ $("#checkSubmit").addEventListener("click", function(){
     api({ action: "assessment", id: S.session.id, token: S.session.token, answers: Object.assign({}, p.assess || {}) }).then(function(r2){
       if (!r2.ok) return fail(r2);
       S.busy = false; btn.disabled = false; btn.textContent = "Submit both forms";
-      S.regDone = true; S.assessDone = true; renderSteps(); finish(); clearSession();
+      S.regDone = true; S.assessDone = true; renderSteps(); finish(); clearSession(); clearDraft();
     });
   });
 });
@@ -1206,20 +1261,21 @@ $("#wizBack").addEventListener("click", function(){
 function saveProgress(){
   S.profile = S.profile || {};
   if (W.form === "reg") Object.assign(S.profile, W.vals); else S.profile.assess = Object.assign({}, W.vals);
+  saveDraft();
 }
 /* ---------- end ---------- */
 function finish(){
-  var c = $("#doneCard"), nm = S.profile && S.profile.name ? S.profile.name.split(" ")[0] : "";
+  var c = $("#doneCard"), nm = S.profile && S.profile.name ? S.profile.name.trim().split(/\s+/)[0] : "", hi = nm ? ", " + esc(nm) : "";
   if (S.prog === "workshop"){
-    c.innerHTML = '<h2>Thank you, ' + esc(nm) + '. Your 2-Day Workshop seat is confirmed.</h2><ol class="timeline">' +
+    c.innerHTML = '<h2>Thank you' + hi + '. Your 2-Day Workshop seat is confirmed.</h2><ol class="timeline">' +
       '<li><span class="n">1</span><div><b>We\'ll WhatsApp you the workshop details</b><span>Our team messages you from ' + WA_SHOW + '.</span></div></li></ol>';
   } else if (S.prog === "consult"){
-    c.innerHTML = '<h2>Thank you, ' + esc(nm) + '. Your consultation is confirmed.</h2><ol class="timeline">' +
+    c.innerHTML = '<h2>Thank you' + hi + '. Your consultation is confirmed.</h2><ol class="timeline">' +
       '<li><span class="n">1</span><div><b>We\'ll WhatsApp you to pick a time</b><span>Our receptionist messages you from ' + WA_SHOW + '.</span></div></li>' +
       '<li><span class="n">2</span><div><b>Your 30-minute call</b><span>Personal guidance, built on your registration and assessment.</span></div></li>' +
       '<li><span class="n">3</span><div><b>Ready for the full program?</b><span>Your details are saved, and you may qualify for a discounted price.</span></div></li></ol>';
   } else {
-    c.innerHTML = '<h2>Welcome to the Divines Wellness Program, ' + esc(nm) + '.</h2><ol class="timeline">' +
+    c.innerHTML = '<h2>Welcome to the Divines Wellness Program' + hi + '.</h2><ol class="timeline">' +
       '<li><span class="n">1</span><div><b>We review your registration</b><span>Our care team reads it within 48 hours.</span></div></li>' +
       '<li><span class="n">2</span><div><b>We WhatsApp you to schedule</b><span>From ' + WA_SHOW + ', to book your first consultation.</span></div></li>' +
       '<li><span class="n">3</span><div><b>Your 3-month journey begins</b><span>Foundation, Vitality, Balance and Liberation, with your doctor, dietician, yoga therapist and mind coach.</span></div></li></ol>';
@@ -1228,7 +1284,7 @@ function finish(){
 }
 /* ---------- returning to the page ---------- */
 function restore(sess){
-  S.session = sess; S.prog = sess.prog; S.method = sess.method || S.method;
+  S.session = sess; S.prog = sess.prog; S.method = sess.method || S.method; $("#toSteps").disabled = false;
   $$("input[name=prog]").forEach(function(r){ r.checked = r.value === S.prog; });
   var consult = isPaid();
   $("#pay-consult").hidden = !consult; $("#pay-program").hidden = consult; setPayFor();
@@ -1241,8 +1297,8 @@ function resume(manual){
   api({ action: "status", id: sess.id, token: sess.token }).then(function(res){
     if (manual){ $("#checkAgain").disabled = false; $("#checkAgain").textContent = "Check again"; }
     if (res.code === 403){ clearSession(); go("s-program"); return; }
-    if (!res.ok){ if (manual) toast(netMsg(res)); else go("s-program"); return; }
-    var st = res.data.status;
+    if (!res.ok){ if (!manual) go("s-program"); toast(netMsg(res)); return; }
+    var st = res.data.status; S.status = st;
     if (st === "verified" || st === "auto_checked"){ if (S.regDone){ S.done.pay = true; S.done.confirm = true; renderSteps(); go("s-steps"); openStep("reg"); } else confirmed(); }
     else { showWait(st); if (manual && st === "needs_review") toast("Not confirmed yet. We'll message you on WhatsApp."); }
   });
@@ -1302,7 +1358,18 @@ function confirmReject(){ if (rejectArmed) return true; rejectArmed = true; $("#
     });
     return;
   }
-  if (loadSession()){ resume(false); return; }
+  var ses = loadSession(), d = loadDraft();
+  if (ses){
+    if (d && d.sid === ses.id){ S.profile = d.profile; S.contact = d.contact; S.at = d.at; }
+    resume(false); return;
+  }
+  /* the phone closed this tab while the payment app was open: go back to the payment step */
+  var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+  if (d && !d.sid && d.contact && (nav.type === "reload" || nav.type === "back_forward" || document.wasDiscarded)){
+    S.prog = d.prog; S.contact = d.contact; S.method = d.method || S.method;
+    $$("input[name=prog]").forEach(function(r){ r.checked = r.value === S.prog; }); $("#toSteps").disabled = false;
+    setupSteps(); S.done.pay = !!d.paid; renderSteps(); go("s-steps"); openStep(d.paid ? "confirm" : "pay"); return;
+  }
   go("s-program");
 })();
 window.addEventListener("hashchange", function(){ if (/^#(approve|resume)=/.test(location.hash)) location.reload(); });

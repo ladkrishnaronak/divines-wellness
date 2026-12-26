@@ -52,7 +52,7 @@ export default function Header() {
             {/* Brand Name */}
             <Link
               href="/"
-              className="min-w-0 truncate text-base font-bold text-white sm:text-xl lg:text-2xl"
+              className="min-w-0 truncate text-base max-[339px]:text-[13px] font-bold text-white sm:text-xl lg:text-2xl"
             >
               The Divines Health
             </Link>

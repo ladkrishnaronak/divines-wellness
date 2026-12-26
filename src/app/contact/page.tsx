@@ -118,7 +118,7 @@ export default function ContactPage() {
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-xl font-semibold leading-[1.4] text-[#1a140f]"><T {...label} /></p>
                 {lines.map((text) => (
-                  <p key={text.en} className="text-sm leading-[1.6] text-[#2e261c]">
+                  <p key={text.en} className="text-sm leading-[1.6] text-[#2e261c] [overflow-wrap:anywhere]">
                     <T {...text} />
                   </p>
                 ))}
