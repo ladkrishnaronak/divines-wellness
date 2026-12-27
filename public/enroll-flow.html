@@ -742,23 +742,55 @@ function findAmount(text, fee){
     .split("\n").filter(function(l){ return !/\bbank\b|\ba\/c\b|\baccount\b/i.test(l); }).join("\n");
   if (new RegExp("(?:^|[^0-9.,:xX*\\u2022])" + fee + "(?:\\.00?)?(?![0-9]|[.,:][0-9])", "m").test(t)) return fee;
   if (AMT_WORDS[fee] && AMT_WORDS[fee].test(t)) return fee;
+  /* the reader sometimes sees the rupee sign as a 2, 3 or 7, so ₹499 alone on its line becomes 2499; a real 2,499 has a rupee sign or a comma */
+  if (new RegExp("^[ \\t]*[237][ \\t]?" + fee + "(?:\\.00?)?[ \\t]*$", "m").test(t) && !new RegExp("[0-9],[ \\t]?" + fee + "|(?:\\u20b9|rs\\.?|inr)[ \\t]*[0-9]" + fee, "i").test(t)) return fee;
   var m = t.match(/(?:\u20b9|\brs\.?|\binr)\s*([0-9][0-9,]*)(?:\.[0-9]{1,2})?/i);
   return m ? +m[1].replace(/,/g, "") : null;
 }
 function parse(text, fee){
-  var id = (text.match(/\b[0-9]{12}\b/) || [])[0] || null, low = text.toLowerCase();
-  var mo = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"], dm = low.match(/(\d{1,2})\s+([a-z]{3,9})\.?,?\s+(\d{4})/), us = !dm && low.match(/([a-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})/), ok = false;
-  if (us) dm = [us[0], us[2], us[1], us[3]];
-  if (dm){ var mi = mo.indexOf(dm[2].slice(0,3)); if (mi > -1){ var age = (Date.now() - new Date(+dm[3], mi, +dm[1]).getTime())/864e5; ok = age > -1 && age <= 7; } }
-  return { amount: findAmount(text, fee), payee: /neha\s*solanki|nksolanki27-4@okicici/i.test(text), status: /completed|success|paid to/i.test(text), dateOk: ok, id: id };
+  /* 12-digit UPI reference, also when the reader glued it to a word, but never a phone number written with + */
+  var m = text.match(/(?:^|[^0-9+])([0-9]{12})(?![0-9])/), id = m ? m[1] : null;
+  return { amount: findAmount(text, fee), payee: /neha\s*solanki|solanki\s*neha|nksolanki27-4@okicici/i.test(text), status: /completed|success|paid\s*to/i.test(text), dateOk: recentDate(text), id: id };
 }
-/* The default reading mode often skips very large text (the amount in Google Pay), so look again in automatic layout mode when the fee wasn't found. */
+/* true when any date on the receipt is within the last 7 days: 26 Dec 2026, 26-Dec-2026, Dec 26, 2026, 26/12/2026, also with the spaces missing */
+function recentDate(text){
+  var mo = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"], low = text.toLowerCase(), found = false, m;
+  function test(d, mi, y){ if (mi < 0 || mi > 11 || d < 1 || d > 31) return; var age = (Date.now() - new Date(y, mi, d).getTime())/864e5; if (age > -1 && age <= 7) found = true; }
+  var a = /(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.,']*([a-z]{3,9})[\s\-\/.,']*(20\d{2})(?!\d)/g, b = /([a-z]{3,9})[\s\-.]*(\d{1,2})(?:st|nd|rd|th)?[\s,\-]+(20\d{2})(?!\d)/g, n = /(?:^|\D)(\d{1,2})[\/\-.](\d{1,2})[\/\-.](20\d{2})(?!\d)/g;
+  while ((m = a.exec(low))) test(+m[1], mo.indexOf(m[2].slice(0, 3)), +m[3]);
+  while ((m = b.exec(low))) test(+m[2], mo.indexOf(m[1].slice(-9).slice(0, 3)), +m[3]);
+  while ((m = n.exec(low))) test(+m[1], +m[2] - 1, +m[3]);
+  return found;
+}
+/* One reading is not enough: depending on the picture's size, the reader can skip the very large amount in Google Pay completely.
+   So keep looking, in different ways and sizes, until every detail is found. Each extra look only runs when something is still missing. */
+var LOOKS = [["3"], ["11", 1, 550], ["11", 0.6, 600], ["11", 0.45, 500], ["11", 1, 400], ["4", 0.45, 500], ["11", 1, 800]];
+function viewOf(url, part, width){
+  return new Promise(function(res){
+    var im = new Image();
+    im.onload = function(){
+      try {
+        var sh = Math.max(1, Math.round(im.naturalHeight * part)), c = document.createElement("canvas"); c.width = width; c.height = Math.max(1, Math.round(sh * width / im.naturalWidth));
+        var g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(im, 0, 0, im.naturalWidth, sh, 0, 0, c.width, c.height); res(c.toDataURL("image/png"));
+      } catch(e){ res(null); }
+    };
+    im.onerror = function(){ res(null); }; im.src = url;
+  });
+}
+function allFound(text, fee){ var r = parse(text, fee); return r.amount === fee && r.payee && r.status && r.dateOk && !!r.id; }
 function readReceipt(url, fee){
+  var end = Date.now() + 60000;
+  function mode(m){ return Promise.resolve().then(function(){ return ocr.w.setParameters({ tessedit_pageseg_mode: m }); }); }
+  function look(k, text){
+    if (k >= LOOKS.length || Date.now() > end || allFound(text, fee)) return text;
+    var L = LOOKS[k]; $("#veilText").textContent = "Taking a closer look…";
+    return mode(L[0]).then(function(){ return L[1] ? viewOf(url, L[1], L[2]) : url; }).then(function(u){ return u ? readText(u) : null; })
+      .catch(function(){ return null; }).then(function(t){ return look(k + 1, t ? text + "\n" + t : text); });
+  }
   return readText(url).then(function(text){
-    if (text === null || findAmount(text, fee) === fee) return text;
-    return Promise.resolve().then(function(){ return ocr.w.setParameters({ tessedit_pageseg_mode: "3" }); }).then(function(){ return readText(url); }).then(function(t2){
-      return ocr.w.setParameters({ tessedit_pageseg_mode: "6" }).then(function(){ return t2 ? text + "\n" + t2 : text; });
-    }).catch(function(){ return text; });
+    if (text === null || allFound(text, fee)) return text;
+    return Promise.resolve(look(0, text)).then(function(all){ return mode("6").then(function(){ return all; }, function(){ return all; }); });
   });
 }
 function runChecks(){
