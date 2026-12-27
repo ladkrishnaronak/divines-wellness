@@ -139,10 +139,13 @@ h1{margin:0;font-size:24px;font-weight:600;line-height:1.3;letter-spacing:-.2px;
 .fld>span i{color:var(--bad);font-style:normal}
 .fld small{font-size:11px;line-height:16px;letter-spacing:.5px;color:var(--muted)}
 .fld input,.fld textarea{border:1.5px solid var(--field-border);background:var(--field);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px;width:100%;min-width:0}
-/* 16px text stops iPhone Safari zooming in when a field is tapped; iPhone date fields otherwise overflow their column */
+/* 16px text stops iPhone Safari zooming in when a field is tapped */
 .row2>*{min-width:0}
-.fld input[type=date]{-webkit-appearance:none;appearance:none}
-.fld input::-webkit-date-and-time-value{text-align:left;min-height:1.4em}
+.dob{display:grid;grid-template-columns:1fr 1.7fr 1.2fr;gap:8px}
+.fld .dob select{min-width:0;padding:12px 24px 12px 10px;background-position:right 6px center;text-overflow:ellipsis}
+.fld small.dobsay{font-size:14px;line-height:20px;letter-spacing:0;font-weight:600;color:var(--forest,#2d4a3e)}
+.fld small.dobsay:empty{display:none}
+@media (max-width:359px){.dob{grid-template-columns:1fr 1.5fr}.fld .dob select:last-child{grid-column:1/-1}}
 .fld textarea{min-height:90px;resize:vertical}
 .fld select{appearance:none;-webkit-appearance:none;border:1.5px solid var(--field-border);background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%237a6542' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;border-radius:12px;padding:12px 40px 12px 14px;font-size:16px;min-height:48px;width:100%;cursor:pointer}
 .fld select:focus{outline:3px solid var(--gold2);outline-offset:1px;border-color:#7a6542}
@@ -894,7 +897,7 @@ function Q(n, t, opts, multi){ return { id: "q" + n, label: n + ". " + t, type: 
 var REG = [
   { title: "About you", intro: "summary", fields: [
     F("name", "Full name", "text", { req: 1, ph: "Your full name", auto: "name" }),
-    { row: [ F("dob", "Birth date", "date", { req: 1 }), F("age", "Age", "select", { req: 1, ph: "Select", from: 1, to: 100, hint: "Fills in from your birth date" }) ] },
+    F("dob", "Date of birth", "dob", { req: 1 }), F("age", "Age", "auto"),
     F("sex", "Sex", "radio", { req: 1, opts: ["Male", "Female"], inline: 1 }) ] },
   { title: "How we reach you", fields: [
     F("mobile", "Mobile / WhatsApp number", "phone", { req: 1, hint: "Numbers only. We'll use this for appointment updates on WhatsApp." }),
@@ -973,7 +976,32 @@ function draftAt(form){ var a = S.at; S.at = null; return a && a.form === form ?
 $("#openAssess").addEventListener("click", function(){ if (!this.disabled) openForm("assess", draftAt("assess")); });
 $("#finishSaved").addEventListener("click", function(){ finish(); });
 
+/* date of birth: day, month by name and year, so the day and month can never be mixed up. Saved as 1993-04-12, shown as 12 April 1993. */
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+function dobText(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m && MONTHS[+m[2] - 1] ? +m[3] + " " + MONTHS[+m[2] - 1] + " " + m[1] : ""; }
+function dobRead(d, m, y){
+  if (!d || !m || !y) return { iso: "", age: "", msg: !d && !m && !y ? "Choose your date of birth." : "Choose the " + [!d && "day", !m && "month", !y && "year"].filter(Boolean).join(" and ") + " too." };
+  var last = new Date(+y, +m, 0).getDate(), t = new Date();
+  if (+d > last) return { iso: "", age: "", msg: MONTHS[m - 1] + (+m === 2 ? " " + y : "") + " has only " + last + " days. Please check the day." };
+  if (new Date(+y, m - 1, +d) > t) return { iso: "", age: "", msg: "This date is in the future. Please check the year." };
+  var age = t.getFullYear() - y - (t.getMonth() + 1 < +m || (t.getMonth() + 1 === +m && t.getDate() < +d) ? 1 : 0);
+  if (age < 1) return { iso: "", age: "", msg: "Please check the year." };
+  return { iso: y + "-" + ("0" + m).slice(-2) + "-" + ("0" + d).slice(-2), age: String(age), msg: "" };
+}
 function fieldHTML(f){
+  if (f.type === "auto") return "";
+  if (f.type === "dob"){
+    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(W.vals.dob || ""), P = iso ? [+iso[3], +iso[2], +iso[1]] : [W.vals.dobD, W.vals.dobM, W.vals.dobY], now = new Date().getFullYear(), od = "", om = "", oy = "";
+    function o1(v, t, on){ return '<option value="' + v + '"' + (String(on) === String(v) ? " selected" : "") + '>' + t + '</option>'; }
+    for (var di = 1; di <= 31; di++) od += o1(di, di, P[0]);
+    MONTHS.forEach(function(n, k){ om += o1(k + 1, n, P[1]); });
+    for (var yi = now; yi >= now - 105; yi--) oy += o1(yi, yi, P[2]);
+    return '<div class="fld" data-id="dob" role="group" aria-labelledby="lbl_dob"><span id="lbl_dob">' + esc(f.label) + ' <i aria-hidden="true">*</i></span><div class="dob">' +
+      '<select id="f_dobD" aria-label="Day of birth" aria-required="true" autocomplete="bday-day"><option value="">Day</option>' + od + '</select>' +
+      '<select id="f_dobM" aria-label="Month of birth" aria-required="true" autocomplete="bday-month"><option value="">Month</option>' + om + '</select>' +
+      '<select id="f_dobY" aria-label="Year of birth" aria-required="true" autocomplete="bday-year"><option value="">Year</option>' + oy + '</select></div>' +
+      '<small id="dobSay" class="dobsay" role="status"></small><span class="err" hidden></span></div>';
+  }
   if (f.row) return '<div class="row2">' + f.row.map(fieldHTML).join("") + '</div>';
   var v = W.vals[f.id], req = f.req ? ' <i aria-hidden="true">*</i>' : "", rid = f.req ? ' aria-required="true"' : "";
   if (f.type === "radio" || f.type === "check"){
@@ -1042,7 +1070,14 @@ function renderWizard(){
   $("#wizBack").textContent = W.i === 0 ? "Close" : "Back";
   $("#wizNext").textContent = W.i < n - 1 ? "Next" : (W.form === "reg" ? "Continue to assessment" : "Review my answers");
   if (W.editing){ $("#wizNext").textContent = "Save changes"; $("#wizBack").textContent = "Cancel"; }
-  var dob = $("#f_dob"); if (dob) dob.addEventListener("change", function(){ var b = new Date(dob.value), t = new Date(); if (isNaN(b)) return; var a = t.getFullYear() - b.getFullYear() - ((t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) ? 1 : 0); if (a > 0 && a < 111) $("#f_age").value = a; });
+  if ($("#f_dobD")){
+    var sayDob = function(){
+      var d = $("#f_dobD").value, m = $("#f_dobM").value, y = $("#f_dobY").value, R = dobRead(d, m, y), box = $("#wizBody [data-id=dob]"), err = box.querySelector(".err"), full = d && m && y;
+      $("#dobSay").textContent = R.iso ? dobText(R.iso) + " · Age " + R.age : "";
+      var bad = !!(full && R.msg); box.classList.toggle("bad", bad); err.hidden = !bad; err.textContent = bad ? R.msg : "";
+    };
+    ["#f_dobD", "#f_dobM", "#f_dobY"].forEach(function(q){ $(q).addEventListener("change", sayDob); }); sayDob();
+  }
   wireInputs();
   window.scrollTo(0, 0);
 }
@@ -1205,6 +1240,11 @@ function collect(showErrors){
       else if (sel === "India" && !/^[6-9][0-9]{9}$/.test(nn)) msg = "Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.";
       else if (sel !== "India" && (nn.length < 5 || nn.length > 14)) msg = "Enter a valid phone number (5 to 14 digits, without the country code).";
     }
+    else if (f.type === "auto") val = W.vals[f.id] || "";
+    else if (f.type === "dob"){
+      var bd = $("#f_dobD").value, bm = $("#f_dobM").value, by = $("#f_dobY").value, R = dobRead(bd, bm, by);
+      W.vals.dobD = bd; W.vals.dobM = bm; W.vals.dobY = by; W.vals.age = R.age; val = R.iso; msg = R.msg;
+    }
     else if (f.type === "height"){
       var hf = $("#f_heightFt").value, hi = $("#f_heightIn").value;
       W.vals.heightFt = hf; W.vals.heightIn = hi; val = hf ? hf + " ft " + (hi || 0) + " in" : "";
@@ -1213,8 +1253,7 @@ function collect(showErrors){
     else if (f.type === "consent"){ val = body.querySelector('input[name="' + f.id + '"]').checked; if (f.req && !val) msg = "Please confirm this declaration to continue."; }
     else {
       val = (body.querySelector('[name="' + f.id + '"]') || {}).value || ""; val = String(val).trim();
-      if (f.req && !val) msg = f.type === "date" ? "Choose your birth date." : f.type === "select" ? "Choose your age." : "This field is required.";
-      else if (val && f.type === "date" && (new Date(val) > new Date() || +val.slice(0, 4) < 1900)) msg = "Check the birth date: it should be in the past.";
+      if (f.req && !val) msg = "This field is required.";
       else if (val && f.type === "email" && !/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(val)) msg = "Enter a valid email, like name@example.com.";
       else if (val && f.id === "name" && (val.replace(/[^\p{L}]/gu, "").length < 2)) msg = "Enter your full name using letters.";
       else if (val && f.id === "address" && (val.length < 8 || !/\p{L}/u.test(val))) msg = "Add a little more detail: house or flat number, street and area.";
@@ -1232,7 +1271,7 @@ function collect(showErrors){
 }
 $("#wizNext").addEventListener("click", function(){
   var bad = collect(true);
-  if (bad){ bad.scrollIntoView({ behavior: "smooth", block: "center" }); var inp = bad.querySelector("input,textarea"); if (inp) inp.focus({ preventScroll: true }); return; }
+  if (bad){ bad.scrollIntoView({ behavior: "smooth", block: "center" }); var inp = bad.querySelector("input,textarea") || bad.querySelector("select"); if (inp) inp.focus({ preventScroll: true }); return; }
   saveProgress();
   if (W.editing){ W.editing = false; showCheck(); toast("Changes saved"); return; }
   if (W.i < W.schema.length - 1){ W.i++; renderWizard(); $("#wizTitle").setAttribute("tabindex","-1"); $("#wizTitle").focus(); return; }
@@ -1247,9 +1286,10 @@ $("#wizNext").addEventListener("click", function(){
   }
   showCheck();
 });
-function regAnswers(){ var r = Object.assign({}, S.profile || {}); delete r.assess; return r; }
+function regAnswers(){ var r = Object.assign({}, S.profile || {}); delete r.assess; delete r.dobD; delete r.dobM; delete r.dobY; return r; }
 function fmtVal(f, v){
   if (f.type === "consent") return v ? "Confirmed" : "";
+  if (f.type === "dob") return dobText(v);
   if (Array.isArray(v)) return v.join(", ");
   return v == null ? "" : String(v);
 }
