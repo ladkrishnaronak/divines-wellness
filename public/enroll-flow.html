@@ -225,6 +225,13 @@ input[type=number]{-moz-appearance:textfield}
 .checks li.fail{color:var(--bad)}.checks li.fail .m{background:var(--bad);color:#fff}
 .result{background:var(--badbg);color:var(--bad);border-radius:12px;padding:12px 14px;font-size:13.5px}
 .result b{display:block;font-size:15px}
+.join{display:grid;gap:8px;margin-top:14px}
+.join b{font-size:16px;line-height:1.45;color:var(--ink,#1a140f)}
+.join em{display:table;font-style:normal;font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;background:#3d3326;color:#fff;border-radius:6px;padding:3px 10px;margin-bottom:8px}
+#doneHome[hidden]{display:none}
+.join span{font-size:14px;line-height:1.6}
+.join .btn{margin-top:6px;text-align:center;text-decoration:none}
+.join small b{font-size:inherit;line-height:inherit}.join small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 /* payment not confirmed: small receipt, so the message and both buttons fit on the screen */
 #s-verify.failed .sheet{padding-top:18px;padding-bottom:20px;gap:12px}
 #s-verify.failed .vbox img{max-height:84px}
@@ -486,7 +493,7 @@ input[type=number]{-moz-appearance:textfield}
     <div class="sheet">
       <div class="card" id="doneCard"></div>
       <p class="quote">"True healing begins at the root."<small>Dr. Neha Solanki</small></p>
-      <a class="btn ghost" href="/">Back to home</a>
+      <a class="btn ghost" id="doneHome" href="/">Back to home</a>
     </div>
   </section>
   </main>
@@ -1251,7 +1258,7 @@ $("#checkSubmit").addEventListener("click", function(){
     api({ action: "assessment", id: S.session.id, token: S.session.token, answers: Object.assign({}, p.assess || {}) }).then(function(r2){
       if (!r2.ok) return fail(r2);
       S.busy = false; btn.disabled = false; btn.textContent = "Submit both forms";
-      S.regDone = true; S.assessDone = true; renderSteps(); finish(); clearSession(); clearDraft();
+      S.regDone = true; S.assessDone = true; renderSteps(); finish(r2.data && r2.data.community); clearSession(); clearDraft();
     });
   });
 });
@@ -1264,11 +1271,21 @@ function saveProgress(){
   saveDraft();
 }
 /* ---------- end ---------- */
-function finish(){
+/* the invite link comes from the server only after payment and both forms, so it is never in this page's code */
+var DONEKEY = "dwh-enroll-done";
+function loadDone(){ try { return JSON.parse(sessionStorage.getItem(DONEKEY) || "null"); } catch(e){ return null; } }
+function finish(community, again){
+  if (!/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9?=&_-]+$/.test(community || "")) community = "";
   var c = $("#doneCard"), nm = S.profile && S.profile.name ? S.profile.name.trim().split(/\s+/)[0] : "", hi = nm ? ", " + esc(nm) : "";
   if (S.prog === "workshop"){
-    c.innerHTML = '<h2>Thank you' + hi + '. Your 2-Day Workshop seat is confirmed.</h2><ol class="timeline">' +
-      '<li><span class="n">1</span><div><b>We\'ll WhatsApp you the workshop details</b><span>Our team messages you from ' + WA_SHOW + '.</span></div></li></ol>';
+    /* kept in this tab, so the button is still here when they come back from WhatsApp */
+    if (community) try { sessionStorage.setItem(DONEKEY, JSON.stringify({ prog: S.prog, name: nm, community: community })); } catch(e){}
+    c.innerHTML = '<h2>Thank you' + hi + '. Your 2-Day Workshop seat is confirmed.</h2>' + (community ?
+      '<div class="join"><b><em>Required</em>Last step: join the WhatsApp group</b><span>Everyone in the workshop must join. We\'ll share the workshop details and joining link there.</span>' +
+      '<a class="btn" id="joinCommunity" href="' + esc(community) + '" target="_blank" rel="noopener noreferrer">Join the WhatsApp group</a>' +
+      '<small id="joinNote" role="status">' + (again ? 'Not joined yet? Tap the button, then tap Join in WhatsApp.' : 'WhatsApp opens in a few seconds. Then tap <b>Join</b> there.') + '</small>' +
+      '<small>Trouble joining? WhatsApp us on ' + WA_SHOW + '.</small></div>' : '<ol class="timeline">' +
+      '<li><span class="n">1</span><div><b>We\'ll WhatsApp you the workshop details</b><span>Our team messages you from ' + WA_SHOW + '.</span></div></li></ol>');
   } else if (S.prog === "consult"){
     c.innerHTML = '<h2>Thank you' + hi + '. Your consultation is confirmed.</h2><ol class="timeline">' +
       '<li><span class="n">1</span><div><b>We\'ll WhatsApp you to pick a time</b><span>Our receptionist messages you from ' + WA_SHOW + '.</span></div></li>' +
@@ -1280,7 +1297,22 @@ function finish(){
       '<li><span class="n">2</span><div><b>We WhatsApp you to schedule</b><span>From ' + WA_SHOW + ', to book your first consultation.</span></div></li>' +
       '<li><span class="n">3</span><div><b>Your 3-month journey begins</b><span>Foundation, Vitality, Balance and Liberation, with your doctor, dietician, yoga therapist and mind coach.</span></div></li></ol>';
   }
-  go("s-done");
+  $("#toast").classList.remove("on"); go("s-done");
+  /* joining is compulsory: open WhatsApp by itself once, and show "Back to home" only after that */
+  var home = $("#doneHome"), must = S.prog === "workshop" && !!community; home.hidden = must && !again;
+  if (!must) return;
+  /* tell the team's sheet that the invite was opened */
+  var ses = S.session, told = null;
+  function tell(){
+    if (!told) told = !ses ? Promise.resolve() : fetch(API, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "invite_opened", id: ses.id, token: ses.token }) }).catch(function(){});
+    return told;
+  }
+  function opened(){ tell(); clearTimeout(finish.t); home.hidden = false; $("#joinNote").textContent = "Not joined yet? Tap the button, then tap Join in WhatsApp."; }
+  $("#joinCommunity").addEventListener("click", opened);
+  clearTimeout(finish.t);
+  if (!again) finish.t = setTimeout(function(){ if (S.cur !== "s-done") return; opened();
+    var gone = false, leave = function(){ if (!gone){ gone = true; location.href = community; } };
+    tell().then(leave); setTimeout(leave, 1500); }, 5000);
 }
 /* ---------- returning to the page ---------- */
 function restore(sess){
@@ -1362,6 +1394,11 @@ function confirmReject(){ if (rejectArmed) return true; rejectArmed = true; $("#
   if (ses){
     if (d && d.sid === ses.id){ S.profile = d.profile; S.contact = d.contact; S.at = d.at; }
     resume(false); return;
+  }
+  /* they opened WhatsApp from the last screen and the phone reloaded this tab: show the join button again */
+  var fin = loadDone(), how = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+  if (fin && !(d && d.contact) && (how.type === "reload" || how.type === "back_forward" || document.wasDiscarded)){
+    S.prog = fin.prog; S.profile = { name: fin.name }; finish(fin.community, true); S.profile = null; return;
   }
   /* the phone closed this tab while the payment app was open: go back to the payment step */
   var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
