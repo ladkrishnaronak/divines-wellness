@@ -3,6 +3,7 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/Header";
 import LanguageToggle from "@/components/LanguageToggle";
+import MetaPixel from "@/components/MetaPixel";
 import { LanguageProvider } from "@/i18n/LanguageProvider";
 
 const poppins = Poppins({
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               600px centre column, with plain background on the left and right. */}
           <div className="mx-auto flex w-full max-w-[600px] flex-1 flex-col">{children}</div>
         </LanguageProvider>
+        <MetaPixel />
       </body>
     </html>
   );

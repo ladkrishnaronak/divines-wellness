@@ -3,6 +3,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Enroll | Divines Wellness Program</title>
 <link rel="icon" href="/favicon.ico">
+<!-- Meta Pixel: only counts page views. autoConfig is off so Meta does not collect clicks or form details (people enter payment and health details here).
+     Never load it on #approve or #resume links: they contain secret codes. -->
+<script>
+if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/^#(approve|resume)=/.test(location.hash)){
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq.disablePushState=true;
+fbq('set','autoConfig',false,'1733017058326471');
+fbq('init','1733017058326471');
+fbq('track','PageView');}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>:root{--cream:#f5edd9;--ivory:#fffcf7;--ink:#262016;--strip:#3d3326;--text:#2e261c;--head:#1a140f;--muted:#544738;--accent:#594724;--bronze:#7a6542;--gold:#e6c594;--gold2:#d9a765;--line:#ebe3cf;--field-border:#8c7a5c;--opt-border:#9c8a68;--btn:#3d3326;--btn-off-bg:#e9e0cc;--btn-off-text:#544738;
@@ -281,6 +291,7 @@ input[type=number]{-moz-appearance:textfield}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1733017058326471&amp;ev=PageView&amp;noscript=1"></noscript>
 <div class="app">
   
   <header class="brand">
