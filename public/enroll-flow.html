@@ -606,8 +606,16 @@ $("#toSteps").addEventListener("click", function(){
     if (S.done.confirm){ go("s-steps"); openStep("reg"); } else resume(true);
     return;
   }
-  setupSteps(); go("s-steps");
+  setupSteps(); go("s-steps"); adCheckout();
 });
+/* Meta Pixel: tell the ads account that someone started the ₹499 workshop checkout. Once per visit, no personal details. An ad problem must never stop a payment. */
+function adCheckout(){
+  if (S.prog !== "workshop") return;
+  try {
+    if (!window.fbq || adCheckout.sent || sessionStorage.getItem("dwh-ad-checkout")) return;
+    adCheckout.sent = true; window.fbq("track", "InitiateCheckout", { value: 499, currency: "INR" }); sessionStorage.setItem("dwh-ad-checkout", "1");
+  } catch(e){}
+}
 $("#waWait").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent("Hi, I sent my payment proof on the website. Could you please check it?");
 $("#waProgram").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent('Hi, I want to register in the "Full Programme". Please guide me through the payment process.');
 
