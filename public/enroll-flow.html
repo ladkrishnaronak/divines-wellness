@@ -349,6 +349,7 @@ input[type=number]{-moz-appearance:textfield}
               <label class="fld"><span>WhatsApp number <i>*</i></span><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210"><small>Include the country code if you are outside India.</small></label>
               <p class="formerr" id="contactErr" role="alert" hidden></p>
               <button class="btn" id="toPay" type="button">Continue to payment</button>
+              <p class="note">We save your name and number so our team can help you finish enrolling.</p>
             </div>
             <div id="payOptions" hidden style="flex-direction:column;gap:12px">
             <!-- 1:1 consultation payment -->
@@ -539,6 +540,8 @@ var S = { prog: null, method: "UPI QR", done: { pay: false, confirm: false }, re
 
 /* ---------- server + saved session ---------- */
 function api(body){
+  /* link the payment to the saved name and number, so the team's sheet keeps one row per person */
+  if (body.action === "start" && S.lead && S.lead.prog === S.prog) body.lead_id = S.lead.id;
   return fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok: r.ok, code: r.status, data: d }; }); },
           function(){ return { ok: false, code: 0, data: { error: "network" } }; });
@@ -552,7 +555,7 @@ function clearSession(){ S.session = null; try { localStorage.removeItem(KEY); }
 var DKEY = "dwh-enroll-draft";
 function saveDraft(){
   if (S.cur === "s-done" || S.cur === "s-review" || !S.prog) return;
-  try { sessionStorage.setItem(DKEY, JSON.stringify({ sid: S.session ? S.session.id : null, prog: S.prog, method: S.method, contact: S.contact, paid: S.done.pay, profile: S.profile,
+  try { sessionStorage.setItem(DKEY, JSON.stringify({ sid: S.session ? S.session.id : null, prog: S.prog, method: S.method, contact: S.contact, lead: S.lead || null, paid: S.done.pay, profile: S.profile,
     at: S.cur === "s-form" && !W.editing ? { form: W.form, i: W.i } : null })); } catch(e){}
 }
 function loadDraft(){ try { return JSON.parse(sessionStorage.getItem(DKEY) || "null"); } catch(e){ return null; } }
@@ -696,9 +699,18 @@ function readContact(nameEl, phoneEl, err){
 function showPayOptions(on){ $("#contactForm").style.display = on ? "none" : "flex"; $("#payOptions").hidden = !on; $("#payOptions").style.display = on ? "flex" : "none"; }
 $("#toPay").addEventListener("click", function(){
   var c = readContact($("#cName"), $("#cPhone"), $("#contactErr")); if (!c) return;
-  S.contact = c; showPayOptions(true); saveDraft();
+  S.contact = c; showPayOptions(true); saveDraft(); saveLead(c);
   $("#card-pay").scrollIntoView({ block: "start" });
 });
+
+/* save the name and number for the team, so nobody is lost if they stop before paying. Runs in the background and never holds up the payment. */
+function saveLead(c){
+  var prog = S.prog;
+  try {
+    fetch(API, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "lead", program: prog, contact: c }) })
+      .then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){ S.lead = d.lead_id ? { id: d.lead_id, prog: prog } : null; saveDraft(); }).catch(function(){});
+  } catch(e){}
+}
 
 /* payment */
 $$(".tab").forEach(function(t){ t.addEventListener("click", function(){
@@ -1494,7 +1506,7 @@ function confirmReject(){ if (rejectArmed) return true; rejectArmed = true; $("#
   /* the phone closed this tab while the payment app was open: go back to the payment step */
   var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
   if (d && !d.sid && d.contact && (nav.type === "reload" || nav.type === "back_forward" || document.wasDiscarded)){
-    S.prog = d.prog; S.contact = d.contact; S.method = d.method || S.method;
+    S.prog = d.prog; S.contact = d.contact; S.lead = d.lead || null; S.method = d.method || S.method;
     $$("input[name=prog]").forEach(function(r){ r.checked = r.value === S.prog; }); $("#toSteps").disabled = false;
     setupSteps(); S.done.pay = !!d.paid; renderSteps(); go("s-steps"); openStep(d.paid ? "confirm" : "pay"); return;
   }
