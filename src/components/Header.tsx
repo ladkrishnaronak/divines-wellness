@@ -18,6 +18,8 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const { t } = useLang();
+  // From the Thyroid Workshop page, Enroll shows only the ₹499 workshop. Every other page shows all three programs.
+  const enrollHref = pathname === "/thyroid-workshop" ? "/enroll?program=workshop" : "/enroll";
 
   return (
     <>
@@ -60,7 +62,7 @@ export default function Header() {
 
           {/* Right Section - Enroll Button */}
           <Link
-            href="/enroll"
+            href={enrollHref}
             className="focus-hide shrink-0 whitespace-nowrap rounded-[6px] border-[1.5px] border-white px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10 sm:px-5 sm:py-2 sm:text-base"
           >
             {t({ en: "Enroll", hi: "जुड़ें" })}
@@ -91,7 +93,7 @@ export default function Header() {
               return (
                 <Link
                   key={link.href}
-                  href={link.href}
+                  href={link.href === "/enroll" ? enrollHref : link.href}
                   onClick={() => setMenuOpen(false)}
                   aria-current={isActive ? "page" : undefined}
                   className={`flex w-full items-center justify-center px-8 py-3.5 text-xl transition-colors ${

@@ -258,7 +258,7 @@ export default function WorkshopPage() {
             <div className="h-px bg-[#ebe3cf]" />
             <p className="leading-[22px]">{t(c.registerNote)}</p>
             <Link
-              href="/enroll"
+              href="/enroll?program=workshop"
               className="rounded-[16px] bg-[#3d3326] px-5 py-3.5 text-center font-semibold text-white transition-colors hover:bg-[#2a1f19]"
             >
               {t(c.registerButton)}
